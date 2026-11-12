@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SyntheticSource } from '../camera/synthetic';
 import { FACES, SOLVED, type Facelets } from '../cube/facelets';
-import { applyMoves, parseMoves, type Move } from '../cube/moves';
+import { applyMove, applyMoves, parseMoves, type Move } from '../cube/moves';
 import { randomScramble } from '../cube/scramble';
 import { moveToPhrase } from '../guide/phrase';
 import { tr, trScan } from '../guide/phrases.tr';
@@ -13,9 +13,9 @@ import { SolveApp } from './solve';
 
 const ALL_MOVES = parseMoves("U U2 U' R R2 R' F F2 F' D D2 D' L L2 L' B B2 B'");
 
-/** Söylenen cümlenin sonundaki hamleyi bulur. */
+/** Söylenen cümledeki hamleyi bulur. */
 function spokenMove(text: string): Move | undefined {
-  return ALL_MOVES.find((move) => text.endsWith(moveToPhrase(move)));
+  return ALL_MOVES.find((move) => text.includes(moveToPhrase(move)));
 }
 
 /** Her rengi, merkezinin bulunduğu yüzün harfiyle adlandırır. */
@@ -56,12 +56,19 @@ function setup(start: Facelets, options: { failSolve?: boolean } = {}) {
       }
       app.frame(readFace(source.grab(), standardCube.vision));
       clock += 100;
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
     }
   };
-  return { app, source, said, dings: () => dings, run, last: () => said[said.length - 1] };
+  /** Taramayı bitirir ve çözümün başlamasını bekler. */
+  const scanAndBegin = async () => {
+    await app.tap();
+    for (let i = 0; i < 150 && app.phase !== 'solve' && app.phase !== 'done'; i++) await run(100);
+  };
+  /** Yapay kullanıcı son söylenen hamleyi (ya da verilen hamleyi) küpte yapar. */
+  const turn = (move = spokenMove(said[said.length - 1] ?? '')) => {
+    if (move) source.cube = applyMove(source.cube, move);
+  };
+  return { app, source, said, dings: () => dings, run, scanAndBegin, turn, last: () => said[said.length - 1] ?? '' };
 }
 
 const SCRAMBLED = applyMoves(SOLVED, randomScramble(20, seededRandom(11)));
@@ -81,16 +88,6 @@ describe('SolveApp', () => {
     expect(last()).toBe(trScan.welcome);
   });
 
-  it('altı yüzü tarar, küpü tanır ve geri yatırmayı ister', async () => {
-    const { app, said, dings, run, last } = setup(SCRAMBLED);
-    await app.tap();
-    await run(8000);
-    expect(dings()).toBe(6);
-    expect(app.phase).toBe('ready');
-    expect(said.slice(1, 6)).toEqual(trScan.faces.slice(1));
-    expect(last()).toBe(`${trScan.recognized} ${trScan.returnHold}`);
-  });
-
   it('taramada tek dokunuş istenen yüzü yineler, uzun basış sırasını söyler', async () => {
     const { app, last } = setup(SCRAMBLED);
     await app.tap();
@@ -100,44 +97,73 @@ describe('SolveApp', () => {
     expect(last()).toBe(`${trScan.waiting(1)} ${trScan.faces[0]}`);
   });
 
-  it('söylediği hamleler gerçek küpü çözer', async () => {
-    const { app, source, said, run, last } = setup(SCRAMBLED);
-    await app.tap();
-    await run(8000);
-    await run(100); // yapay kullanıcı küpü geri yatırır
-    const held = nameByCenters(source.cube);
-
-    await app.doubleTap();
+  it('altı yüzü tarar, küpü tanır; küp geri yatırılınca çözümü kendisi başlatır', async () => {
+    const { app, said, scanAndBegin, last } = setup(SCRAMBLED);
+    await scanAndBegin();
     expect(app.phase).toBe('solve');
-    const first = said.length - 1;
-    expect(said[first]).toMatch(new RegExp(`^\\d+ hamlede çözeceğiz\\. ${tr.controls} `));
-    for (let i = 0; i < 30 && app.phase === 'solve'; i++) await app.doubleTap();
+    expect(said.slice(1, 6)).toEqual(trScan.faces.slice(1));
+    expect(said).toContain(`${trScan.recognized} ${trScan.returnHold}`);
+    expect(last()).toMatch(new RegExp(`^\\d+ hamlede çözeceğiz\\. ${trScan.showAfter} `));
+    expect(spokenMove(last())).toBeDefined();
+  });
 
+  it('kamera her hamleyi görür ve kendisi ilerler; küp çözülür', async () => {
+    const { app, source, scanAndBegin, turn, run, last } = setup(SCRAMBLED);
+    await scanAndBegin();
+    let taps = 0;
+    for (let i = 0; i < 40 && app.phase === 'solve'; i++) {
+      const blind = last().endsWith(trScan.cannotSee);
+      turn();
+      if (blind) {
+        // Kameranın göremediği hamle: kullanıcı yapınca çift dokunur.
+        taps++;
+        await app.doubleTap();
+      } else {
+        const heard = last();
+        for (let wait = 0; wait < 20 && last() === heard; wait++) await run(100);
+      }
+    }
     expect(app.phase).toBe('done');
     expect(last()).toBe(tr.done);
-    const moves = said.slice(first, -1).map((text) => spokenMove(text));
-    expect(moves.every((move) => move !== undefined)).toBe(true);
-    expect(moves.length).toBeLessThanOrEqual(22);
-    expect(applyMoves(held, moves as Move[])).toBe(SOLVED);
+    expect(nameByCenters(source.cube)).toBe(SOLVED);
+    expect(taps).toBeLessThan(10);
+  });
+
+  it('başka bir hamle yapılınca çözümü yeniden hesaplar ve yine çözdürür', async () => {
+    const { app, source, said, scanAndBegin, turn, run, last } = setup(SCRAMBLED);
+    await scanAndBegin();
+    const asked = spokenMove(last());
+    const other = ALL_MOVES.find((move) => move.face === 'U' && asked?.face !== 'U') ?? ALL_MOVES[3];
+    turn(other);
+    for (let wait = 0; wait < 30 && !last().startsWith(trScan.adjusted); wait++) await run(100);
+    expect(last().startsWith(trScan.adjusted)).toBe(true);
+
+    for (let i = 0; i < 40 && app.phase === 'solve'; i++) {
+      const blind = last().endsWith(trScan.cannotSee);
+      turn();
+      if (blind) await app.doubleTap();
+      else {
+        const heard = last();
+        for (let wait = 0; wait < 20 && last() === heard; wait++) await run(100);
+      }
+    }
+    expect(app.phase).toBe('done');
+    expect(nameByCenters(source.cube)).toBe(SOLVED);
+    expect(said.filter((text) => text.startsWith(trScan.adjusted))).toHaveLength(1);
   });
 
   it('çözümde tek dokunuş hamleyi yineler, uzun basış numarasını söyler', async () => {
-    const { app, run, last } = setup(SCRAMBLED);
+    const { app, scanAndBegin, last } = setup(SCRAMBLED);
+    await scanAndBegin();
     await app.tap();
-    await run(8100);
-    await app.tap();
-    expect(last()).toBe(trScan.returnHold);
-    await app.doubleTap();
-    await app.tap();
-    expect(spokenMove(last() ?? '')).toBeDefined();
+    expect(spokenMove(last())).toBeDefined();
     await app.longPress();
     expect(last()).toMatch(/^Hamle 1\. Toplam \d+ hamle\. /);
   });
 
   it('çözülmüş küpü tarayınca çözülmüş olduğunu söyler', async () => {
-    const { app, run, last } = setup(SOLVED);
-    await app.tap();
-    await run(8000);
+    const { app, scanAndBegin, last } = setup(SOLVED);
+    await scanAndBegin();
     expect(app.phase).toBe('done');
     expect(last()).toBe(trScan.alreadySolved);
   });

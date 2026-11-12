@@ -101,7 +101,7 @@ describe('ScanSession', () => {
     expect(await show(face(0))).toBe('none');
     await wait(0);
     expect(session.faces).toHaveLength(1);
-    expect(last()).toBe(trScan.hints.duplicate);
+    expect(last()).toBe(`${trScan.hints.duplicate} ${trScan.faces[1]}`);
   });
 
   it('küp görünmüyorsa söyler ama konuşmanın hemen ardından söylemez', async () => {

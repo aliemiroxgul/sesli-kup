@@ -113,7 +113,8 @@ export class ScanSession {
     if (guidance === this.lastGuidance && now - this.lastGuidanceAt < this.repeatMs) return;
     this.lastGuidance = guidance;
     this.lastGuidanceAt = now;
-    void this.speak(trScan.hints[guidance]);
+    // Okunmuş yüz yeniden gösterildiyse ne yapılacağını da söyle.
+    void this.speak(guidance === 'duplicate' ? `${trScan.hints.duplicate} ${this.prompt()}` : trScan.hints[guidance]);
   }
 
   private async speak(text: string): Promise<void> {

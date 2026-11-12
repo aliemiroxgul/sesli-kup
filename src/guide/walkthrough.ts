@@ -1,6 +1,6 @@
 import type { Move } from '../cube/moves';
 import { tr } from './phrases.tr';
-import { buildSteps, GuideSession } from './session';
+import { buildSteps, GuideSession, type Step } from './session';
 
 /** Bir çözümü hamle hamle söyler; ilerlemeyi de bildirir (taslak bölüm 6.5). */
 export class Walkthrough {
@@ -9,6 +9,8 @@ export class Walkthrough {
   constructor(
     moves: readonly Move[],
     private readonly say: (text: string) => Promise<void>,
+    /** Her hamle cümlesinin sonuna eklenecek söz; yoksa boş metin. */
+    private readonly suffix: (move: Move) => string = () => '',
   ) {
     this.session = new GuideSession(buildSteps(moves));
   }
@@ -17,22 +19,32 @@ export class Walkthrough {
     return this.session.total;
   }
 
+  /** Şu an söylenen hamle. */
+  get move(): Move | undefined {
+    return this.session.current()?.move;
+  }
+
+  private text(step: Step): string {
+    const extra = this.suffix(step.move);
+    return extra ? `${step.text} ${extra}` : step.text;
+  }
+
   /** Giriş cümlesini ve ilk hamleyi söyler. */
   begin(intro: string): Promise<void> {
     const first = this.session.current();
-    return this.say(first ? `${intro} ${first.text}` : intro);
+    return this.say(first ? `${intro} ${this.text(first)}` : intro);
   }
 
   /** Şu anki hamleyi yeniden söyler. */
   async repeat(): Promise<void> {
     const step = this.session.current();
-    if (step) await this.say(step.text);
+    if (step) await this.say(this.text(step));
   }
 
   /** Hamle numarasını ve hamleyi söyler. */
   async whereAmI(): Promise<void> {
     const step = this.session.current();
-    if (step) await this.say(`${tr.whereAmI(this.session.stepNumber, this.session.total)} ${step.text}`);
+    if (step) await this.say(`${tr.whereAmI(this.session.stepNumber, this.session.total)} ${this.text(step)}`);
   }
 
   /** Sıradaki hamleye geçip onu söyler. Hamle kalmadıysa hiçbir şey söylemez ve false döner. */
@@ -40,7 +52,7 @@ export class Walkthrough {
     const step = this.session.advance();
     if (!step) return false;
     const note = this.progressNote();
-    await this.say(note ? `${note} ${step.text}` : step.text);
+    await this.say(note ? `${note} ${this.text(step)}` : this.text(step));
     return true;
   }
 

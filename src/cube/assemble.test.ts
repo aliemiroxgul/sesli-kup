@@ -60,27 +60,27 @@ describe('assembleScan', () => {
   it('istenen gibi taranan küpü, son tutuşa göre kurar', () => {
     const { faces, held } = scan(scrambled(1), CAREFUL);
     expect(validateCube(held)).toEqual({ ok: true });
-    expect(assembleScan(faces)).toEqual({ ok: true, facelets: held, deviations: 0 });
+    expect(assembleScan(faces)).toMatchObject({ ok: true, facelets: held, deviations: 0 });
   });
 
   it('çözülmüş küpü tanır', () => {
     const { faces } = scan(SOLVED, CAREFUL);
-    expect(assembleScan(faces)).toEqual({ ok: true, facelets: SOLVED, deviations: 0 });
+    expect(assembleScan(faces)).toMatchObject({ ok: true, facelets: SOLVED, deviations: 0 });
   });
 
   it('tek hamle uzaktaki küpü tanır', () => {
     const { faces, held } = scan(applyMoves(SOLVED, parseMoves('R')), CAREFUL);
-    expect(assembleScan(faces)).toEqual({ ok: true, facelets: held, deviations: 0 });
+    expect(assembleScan(faces)).toMatchObject({ ok: true, facelets: held, deviations: 0 });
   });
 
   it('küp topaç gibi ters yöne çevrildiyse yine doğru kurar', () => {
     const { faces, held } = scan(scrambled(2), { spin: 1, tilt: 1 });
-    expect(assembleScan(faces)).toEqual({ ok: true, facelets: held, deviations: 3 });
+    expect(assembleScan(faces)).toMatchObject({ ok: true, facelets: held, deviations: 3 });
   });
 
   it('küp ters yöne yatırıldıysa yine doğru kurar', () => {
     const { faces, held } = scan(scrambled(3), { spin: 3, tilt: 3 });
-    expect(assembleScan(faces)).toEqual({ ok: true, facelets: held, deviations: 1 });
+    expect(assembleScan(faces)).toMatchObject({ ok: true, facelets: held, deviations: 1 });
   });
 
   it('küp yatırılırken elde yarım tur döndüyse yine doğru kurar', () => {

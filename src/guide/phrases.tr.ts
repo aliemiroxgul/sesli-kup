@@ -47,11 +47,11 @@ export const trScan = {
   /** Altı yüzün sırayla istenişi. */
   faces: [
     'Küpün bir yüzünü kameraya göster.',
-    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
-    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
-    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
-    'Şimdi küpü öne doğru yatır. Üst yüz kameraya baksın.',
-    'Küpü ters yöne iki kez yatır. Alt yüz kameraya baksın.',
+    'Küpü topaç gibi çevir. Sağ yandaki yüz kameraya gelsin.',
+    'Küpü topaç gibi çevir. Sağ yandaki yüz kameraya gelsin.',
+    'Küpü topaç gibi çevir. Sağ yandaki yüz kameraya gelsin.',
+    'Şimdi küpü öne yatır. Üstteki yüz kameraya gelsin.',
+    'Küpü geriye iki kez yatır. Alttaki yüz kameraya gelsin.',
   ],
   waiting: (face: number) => `${face}. yüzü bekliyorum.`,
 
@@ -66,11 +66,14 @@ export const trScan = {
     up: 'Biraz yukarı.',
     down: 'Biraz aşağı.',
     level: 'Küpü düz tut.',
-    duplicate: 'Bu yüzü okumuştum. Küpü çevir.',
+    duplicate: 'Bu yüzü okumuştum.',
   },
 
   recognized: 'Harika, küpü tanıdım.',
-  returnHold: 'Küpü öne doğru bir kez yatır. Hazır olunca ekrana iki kez dokun.',
+  returnHold: 'Küpü öne bir kez yatır. Sonra kameraya göster.',
+  showAfter: 'Her hamleden sonra küpü kameraya göster. Görünce devam ederim.',
+  cannotSee: 'Bunu göremem. Yapınca ekrana iki kez dokun.',
+  adjusted: 'Küçük bir değişiklik oldu, sorun değil. Devam ediyoruz.',
   plan: (total: number) => `${total} hamlede çözeceğiz.`,
   rescan: 'Bir daha bakalım. Küpü baştan tarayalım.',
   alreadySolved: 'Bu küp zaten çözülmüş. Yeniden başlamak için ekrana dokun.',

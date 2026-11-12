@@ -1,4 +1,4 @@
-import { FACES, type Facelets } from './facelets';
+import { FACES, type Face, type Facelets } from './facelets';
 import {
   composePermutations,
   CUBE_ROTATIONS,
@@ -11,7 +11,7 @@ import {
 import { validateCube } from './validate';
 
 export type AssembleResult =
-  | { ok: true; facelets: Facelets; deviations: number }
+  | { ok: true; facelets: Facelets; deviations: number; faces: Face[] }
   | { ok: false; reason: 'unreadable' | 'ambiguous' };
 
 const SCAN_COUNT = 6;
@@ -59,15 +59,11 @@ function buildCameraViews(): Permutation[][] {
 
 const CAMERA_VIEWS = buildCameraViews();
 
-/** Her rengi, merkezinin bulunduğu yüzün harfiyle adlandırır. */
-function nameByCenters(colors: readonly string[]): Facelets {
-  const names = new Map(FACES.map((face, index) => [colors[index * 9 + 4], face]));
-  return colors.map((color) => names.get(color) ?? '?').join('');
-}
-
 interface Candidate {
   facelets: Facelets;
   deviations: number;
+  /** Her taramanın renginin, son tutuştaki yüz harfi. */
+  faces: Face[];
 }
 
 /** Geçerli bir yerleşimden, kullanıcının son tutuşundaki küp durumunu çıkarır. */
@@ -83,7 +79,14 @@ function settle(cube: string, placement: readonly number[], turns: readonly numb
   const tilt = steps[3] as Permutation;
   const lastTilt = same(tilt, TILT_BACK) ? TILT_BACK : TILT_FORWARD;
   const finalView = composePermutations(views[SCAN_COUNT - 1] as Permutation, lastTilt);
-  return { facelets: nameByCenters(permute(cube, finalView)), deviations };
+  // Her rengi, merkezinin son tutuşta bulunduğu yüzün harfiyle adlandır.
+  const colors = permute(cube, finalView);
+  const names = new Map(FACES.map((face, index) => [colors[index * 9 + 4], face]));
+  return {
+    facelets: colors.map((color) => names.get(color) ?? '?').join(''),
+    deviations,
+    faces: placement.map((face) => names.get(FACES[face]) ?? 'U'),
+  };
 }
 
 /**
@@ -132,5 +135,5 @@ export function assembleScan(faces: readonly (readonly number[])[]): AssembleRes
 
   if (!best) return { ok: false, reason: 'unreadable' };
   if (tied) return { ok: false, reason: 'ambiguous' };
-  return { ok: true, facelets: best.facelets, deviations: best.deviations };
+  return { ok: true, ...best };
 }
