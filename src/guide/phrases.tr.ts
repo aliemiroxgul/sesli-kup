@@ -38,3 +38,43 @@ export const tr = {
 };
 
 export type Phrases = typeof tr;
+
+/** Tarama ve kameralı çözüm cümleleri (taslak bölüm 6.1, 6.3, 6.4). */
+export const trScan = {
+  welcome: 'Merhaba! Birlikte küp çözeceğiz. Başlamak için ekrana bir kez dokun.',
+  setup: 'Cihazı sabit bir yere koy. Kamera sana baksın. Küpü iki elinle yanlarından tut.',
+
+  /** Altı yüzün sırayla istenişi. */
+  faces: [
+    'Küpün bir yüzünü kameraya göster.',
+    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
+    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
+    'Küpü topaç gibi sağa çevir. Yeni yüz kameraya baksın.',
+    'Şimdi küpü öne doğru yatır. Üst yüz kameraya baksın.',
+    'Küpü ters yöne iki kez yatır. Alt yüz kameraya baksın.',
+  ],
+  waiting: (face: number) => `${face}. yüzü bekliyorum.`,
+
+  hints: {
+    lost: 'Küpü göremiyorum. Kameranın önünde tut.',
+    dark: 'Burası karanlık, ışığa dön.',
+    glare: 'Işık parlıyor, küpü biraz eğ.',
+    closer: 'Biraz yaklaş.',
+    farther: 'Biraz uzaklaş.',
+    left: 'Biraz sola.',
+    right: 'Biraz sağa.',
+    up: 'Biraz yukarı.',
+    down: 'Biraz aşağı.',
+    level: 'Küpü düz tut.',
+    duplicate: 'Bu yüzü okumuştum. Küpü çevir.',
+  },
+
+  recognized: 'Harika, küpü tanıdım.',
+  returnHold: 'Küpü öne doğru bir kez yatır. Hazır olunca ekrana iki kez dokun.',
+  plan: (total: number) => `${total} hamlede çözeceğiz.`,
+  rescan: 'Bir daha bakalım. Küpü baştan tarayalım.',
+  alreadySolved: 'Bu küp zaten çözülmüş. Yeniden başlamak için ekrana dokun.',
+  noCamera: 'Kamerayı açamadım. Kamera iznini ver, sonra ekrana dokun.',
+};
+
+export type ScanPhrases = typeof trScan;
