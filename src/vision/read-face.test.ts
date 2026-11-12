@@ -64,8 +64,10 @@ describe('readFace', () => {
     expectColors(reading?.samples ?? [], COLORS, [6]);
   });
 
-  it('bir sırası tümüyle örtülmüş yüzü okumaz', () => {
-    expect(readFace(renderFace(scene({ covered: [6, 7, 8] })), settings)).toBeNull();
+  it('bir sırası örtülmüş yüzde ızgarayı çizgilerden bulur, açık kareleri doğru okur', () => {
+    const reading = readFace(renderFace(scene({ covered: [6, 7, 8] })), settings);
+    expectColors(reading?.samples ?? [], COLORS, [6, 7, 8]);
+    expect(reading?.center.y).toBeCloseTo(0.5, 1);
   });
 
   it('küp yoksa null döner', () => {

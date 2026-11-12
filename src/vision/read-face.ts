@@ -2,7 +2,7 @@ import type { Rgb } from '../cube/colors';
 import type { VisionSettings } from '../profile/profile';
 import type { Frame, Point } from './frame';
 import { fitLattice } from './lattice';
-import { findSquares } from './squares';
+import { findBoundaries, findSquares } from './squares';
 
 /** Kameranın gördüğü yüz: dokuz renk örneği ve hizalama ölçümleri. */
 export interface FaceReading {
@@ -34,7 +34,8 @@ function median(values: number[]): number {
  * Renk, her hücrenin orta bölgesinin ortanca değeridir; kenarlar ve parlamalar dışarıda kalır.
  */
 export function readFace(frame: Frame, settings: VisionSettings): FaceReading | null {
-  const lattice = fitLattice(findSquares(frame, settings), settings.minSquares);
+  const boundaries = { mask: findBoundaries(frame, settings), width: frame.width, height: frame.height };
+  const lattice = fitLattice(findSquares(frame, settings), boundaries, settings.minSquares);
   if (!lattice) return null;
   const { origin, u, v } = lattice;
   const { width, height, data } = frame;

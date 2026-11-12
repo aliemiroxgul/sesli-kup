@@ -10,6 +10,13 @@ export interface Lattice {
   matched: number;
 }
 
+/** Kenar sayılan pikseller (1) ve düz bölgeler (0); `findBoundaries` üretir. */
+export interface Boundaries {
+  mask: Uint8Array;
+  width: number;
+  height: number;
+}
+
 interface Match {
   row: number;
   col: number;
@@ -17,8 +24,11 @@ interface Match {
 }
 
 interface Fit {
+  origin: Point;
+  u: Point;
+  v: Point;
   matches: Match[];
-  error: number;
+  score: number;
 }
 
 // İki komşu karenin ortaları arasındaki uzaklık, kare kenarının bu katları arasındadır.
@@ -28,12 +38,14 @@ const MAX_PITCH = 1.6;
 const MAX_SIDE_RATIO = 1.45;
 // Bir kare, beklenen hücre ortasına adımın bu oranından yakınsa o hücreye sayılır.
 const TOLERANCE = 0.3;
+// Izgara çizgilerinin en az bu kadarı görüntüdeki kenarlara oturmalıdır.
+const MIN_LINE_SCORE = 0.6;
+const LINE_SAMPLES = 30;
 
-function matchCells(squares: readonly Square[], origin: Point, u: Point, v: Point, side: number): Fit {
+function matchCells(squares: readonly Square[], origin: Point, u: Point, v: Point, side: number): Match[] {
   const reach = TOLERANCE * Math.hypot(u.x, u.y);
   const used = new Set<Square>();
   const matches: Match[] = [];
-  let error = 0;
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       const x = origin.x + col * u.x + row * v.x;
@@ -52,11 +64,41 @@ function matchCells(squares: readonly Square[], origin: Point, u: Point, v: Poin
       if (best) {
         used.add(best);
         matches.push({ row, col, square: best });
-        error += bestDistance;
       }
     }
   }
-  return { matches, error };
+  return matches;
+}
+
+/**
+ * Izgaranın sekiz çizgisinin (dört yatay, dört dikey) ne kadarının kenara oturduğunu ölçer;
+ * hücre ortalarındaki kenarları da ceza olarak düşer. Görüntü dışına taşan noktalar boş sayılır.
+ */
+function lineScore(boundaries: Boundaries, origin: Point, u: Point, v: Point): number {
+  const { mask, width, height } = boundaries;
+  const at = (col: number, row: number): number => {
+    const x = Math.round(origin.x + col * u.x + row * v.x);
+    const y = Math.round(origin.y + col * u.y + row * v.y);
+    if (x < 0 || y < 0 || x >= width || y >= height) return 0;
+    return mask[y * width + x] ? 1 : 0;
+  };
+
+  let onLines = 0;
+  for (let line = 0; line < 4; line++) {
+    for (let sample = 0; sample <= LINE_SAMPLES; sample++) {
+      const along = -0.5 + (3 * sample) / LINE_SAMPLES;
+      onLines += at(along, line - 0.5) + at(line - 0.5, along);
+    }
+  }
+  let inCells = 0;
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      for (const [dx, dy] of [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]] as const) {
+        inCells += at(col + dx, row + dy);
+      }
+    }
+  }
+  return onLines / (8 * (LINE_SAMPLES + 1)) - inCells / 45;
 }
 
 /** sütun·p + satır·q + k = hedef denklemlerini en küçük karelerle çözer; [p, q, k] döner. */
@@ -111,11 +153,13 @@ function upright(origin: Point, u: Point, v: Point, matched: number): Lattice {
 }
 
 /**
- * Karelerden 3×3 ızgarayı kurar (taslak bölüm 7.2, adım 3). Eksik kareler ızgara düzeninden
- * tamamlanır; ama bulunan kareler üç satıra ve üç sütuna yayılmış olmalıdır, yoksa ızgaranın
- * nerede başladığı bilinemez.
+ * Karelerden 3×3 ızgarayı kurar (taslak bölüm 7.2, adım 3).
+ *
+ * Yan yana iki kare ızgaranın adımını ve yönünü verir. Izgaranın nerede başladığı, çizgilerinin
+ * görüntüdeki kenarlara ne kadar oturduğuna bakılarak seçilir. Böylece dokuz karenin hepsinin
+ * tek tek bulunması gerekmez; boşluksuz küplerde ve elle örtülen karelerde eksikler tamamlanır.
  */
-export function fitLattice(squares: readonly Square[], minSquares: number): Lattice | null {
+export function fitLattice(squares: readonly Square[], boundaries: Boundaries, minSquares: number): Lattice | null {
   let best: Fit | undefined;
 
   for (const a of squares) {
@@ -132,29 +176,27 @@ export function fitLattice(squares: readonly Square[], minSquares: number): Latt
       for (let row = 0; row < 3; row++) {
         for (let col = 0; col < 2; col++) {
           const origin = { x: a.x - col * u.x - row * v.x, y: a.y - col * u.y - row * v.y };
-          const fit = matchCells(squares, origin, u, v, side);
-          const better =
-            !best ||
-            fit.matches.length > best.matches.length ||
-            (fit.matches.length === best.matches.length && fit.error < best.error);
-          if (better) best = fit;
+          const matches = matchCells(squares, origin, u, v, side);
+          if (matches.length < minSquares) continue;
+          const score = lineScore(boundaries, origin, u, v) + matches.length / 100;
+          if (!best || score > best.score) best = { origin, u, v, matches, score };
         }
       }
     }
   }
 
-  if (!best || best.matches.length < minSquares) return null;
-  const rows = new Set(best.matches.map((match) => match.row));
-  const cols = new Set(best.matches.map((match) => match.col));
-  if (rows.size < 3 || cols.size < 3) return null;
+  if (!best || best.score - best.matches.length / 100 < MIN_LINE_SCORE) return null;
 
+  // Yeterince kare varsa ızgarayı onlara en küçük karelerle oturt; yoksa ilk tahmin kalır.
   const fitX = fitPlane(best.matches, (square) => square.x);
   const fitY = fitPlane(best.matches, (square) => square.y);
-  if (!fitX || !fitY) return null;
-  return upright(
-    { x: fitX[2], y: fitY[2] },
-    { x: fitX[0], y: fitY[0] },
-    { x: fitX[1], y: fitY[1] },
-    best.matches.length,
-  );
+  if (fitX && fitY && best.matches.length >= 4) {
+    const origin = { x: fitX[2], y: fitY[2] };
+    const u = { x: fitX[0], y: fitY[0] };
+    const v = { x: fitX[1], y: fitY[1] };
+    if (lineScore(boundaries, origin, u, v) >= lineScore(boundaries, best.origin, best.u, best.v)) {
+      return upright(origin, u, v, best.matches.length);
+    }
+  }
+  return upright(best.origin, best.u, best.v, best.matches.length);
 }

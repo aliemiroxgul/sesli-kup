@@ -4,6 +4,12 @@ export interface VisionSettings {
   blurRadius: number;
   /** Komşu pikseller arasındaki fark bu değeri geçerse orası kenardır (0–510). */
   edgeThreshold: number;
+  /** Kenarların kaç piksel kalınlaştırılacağı; çizgideki kopuklukları kapatır. */
+  edgeGrow: number;
+  /** Gölge çizgisi aranırken bakılan çevrenin yarıçapı; görüntünün kısa kenarına oran. */
+  valleyRadius: number;
+  /** Bir piksel çevresinin ortalamasından bu oranda koyuysa gölge çizgisidir. */
+  valleyDepth: number;
   /** Bir karenin en küçük ve en büyük kenarı; görüntünün kısa kenarına oran. */
   minSide: number;
   maxSide: number;

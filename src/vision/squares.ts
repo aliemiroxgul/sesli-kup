@@ -54,7 +54,87 @@ function findEdges(frame: Frame, settings: VisionSettings): Uint8Array {
       if (strength >= settings.edgeThreshold) edges[i] = 1;
     }
   }
-  return edges;
+  markValleys(channels, width, height, settings, edges);
+  return thicken(edges, width, height, settings.edgeGrow);
+}
+
+/** Kenarları kalınlaştırır; çizgideki küçük kopukluklar kapanır ve bölgeler birbirine akmaz. */
+function thicken(edges: Uint8Array, width: number, height: number, rounds: number): Uint8Array {
+  let current = edges;
+  for (let round = 0; round < rounds; round++) {
+    const next = new Uint8Array(current);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        if (current[i]) continue;
+        if (
+          (x > 0 && current[i - 1]) ||
+          (x < width - 1 && current[i + 1]) ||
+          (y > 0 && current[i - width]) ||
+          (y < height - 1 && current[i + width])
+        ) {
+          next[i] = 1;
+        }
+      }
+    }
+    current = next;
+  }
+  return current;
+}
+
+/**
+ * Çevresinden belirgin biçimde koyu pikselleri de kenar sayar. Boşluksuz küplerde aynı renkli
+ * komşu kareleri yalnızca aralarındaki ince gölge çizgisi ayırır; renk farkı bunu yakalamaz.
+ */
+function markValleys(
+  channels: readonly Uint8Array[],
+  width: number,
+  height: number,
+  settings: VisionSettings,
+  edges: Uint8Array,
+): void {
+  const [reds, greens, blues] = channels as [Uint8Array, Uint8Array, Uint8Array];
+  const count = width * height;
+  const luma = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    luma[i] = 0.299 * (reds[i] ?? 0) + 0.587 * (greens[i] ?? 0) + 0.114 * (blues[i] ?? 0);
+  }
+  // sums[(y + 1) * (width + 1) + x + 1]: sol üst köşeden (x, y) pikseline kadar toplam.
+  const stride = width + 1;
+  const sums = new Float64Array(stride * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let row = 0;
+    for (let x = 0; x < width; x++) {
+      row += luma[y * width + x] ?? 0;
+      sums[(y + 1) * stride + x + 1] = (sums[y * stride + x + 1] ?? 0) + row;
+    }
+  }
+
+  const reach = Math.max(3, Math.round(settings.valleyRadius * Math.min(width, height)));
+  for (let y = 0; y < height; y++) {
+    const top = Math.max(0, y - reach);
+    const bottom = Math.min(height, y + reach + 1);
+    for (let x = 0; x < width; x++) {
+      const left = Math.max(0, x - reach);
+      const right = Math.min(width, x + reach + 1);
+      const total =
+        (sums[bottom * stride + right] ?? 0) -
+        (sums[top * stride + right] ?? 0) -
+        (sums[bottom * stride + left] ?? 0) +
+        (sums[top * stride + left] ?? 0);
+      const mean = total / ((bottom - top) * (right - left));
+      const drop = mean - (luma[y * width + x] ?? 0);
+      if (drop > settings.valleyDepth * mean && drop > MIN_VALLEY_DROP) edges[y * width + x] = 1;
+    }
+  }
+}
+
+// Karanlık bölgelerdeki gürültü gölge çizgisi sayılmasın.
+const MIN_VALLEY_DROP = 6;
+
+/** Hata ayıklama için: kenar sayılan pikseller (1) ve düz bölgeler (0). */
+export function findBoundaries(frame: Frame, settings: VisionSettings): Uint8Array {
+  return findEdges(frame, settings);
 }
 
 // Bir karenin iki yöndeki yayılımı eşittir; alanı da yayılımından hesaplanan alana yakındır.
@@ -119,7 +199,8 @@ export function findSquares(frame: Frame, settings: VisionSettings): Square[] {
     }
 
     if (touchesBorder) continue;
-    const side = Math.sqrt(area);
+    // Kalınlaşan kenarlar bölgeyi her yandan daraltır; kenarı geri ekle.
+    const side = Math.sqrt(area) + 2 * settings.edgeGrow;
     if (side < minSide || side > maxSide) continue;
 
     const meanX = sumX / area;
