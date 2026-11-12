@@ -48,7 +48,7 @@ describe('Demo', () => {
     await demo.tap();
     expect(last()).toBe('Sağ katmanı ileri çevir. Bir tık.');
     await demo.doubleTap();
-    expect(last()).toBe('Üst katmanı sola çevir. Bir tık.');
+    expect(last()).toBe('Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.');
   });
 
   it('karıştırma bitince çözümü anlatmaya başlar', async () => {
@@ -58,7 +58,7 @@ describe('Demo', () => {
     await demo.doubleTap();
     await demo.doubleTap();
     expect(demo.phase).toBe('solve');
-    expect(last()).toBe(`${tr.solveIntro(2)} Üst katmanı sağa çevir. Bir tık.`);
+    expect(last()).toBe(`${tr.solveIntro(2)} Üst katmanı çevir, ön kenarı sağa gitsin. Bir tık.`);
   });
 
   it('çözüm hazır değilse beklediğini söyler, hazır olunca devam eder', async () => {
@@ -95,7 +95,7 @@ describe('Demo', () => {
     await demo.tap();
     await demo.doubleTap();
     await demo.longPress();
-    expect(last()).toBe(`${tr.whereAmI(2, 2)} Üst katmanı sola çevir. Bir tık.`);
+    expect(last()).toBe(`${tr.whereAmI(2, 2)} Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.`);
   });
 
   it('yarıyı geçince ve her beş hamlede ilerlemeyi söyler', async () => {
@@ -109,10 +109,10 @@ describe('Demo', () => {
       await demo.doubleTap();
       notes.push(said[said.length - 1] ?? '');
     }
-    expect(notes[4]).toBe(`${tr.remaining(7)} Üst katmanı sola çevir. Bir tık.`); // 5 hamle bitti
+    expect(notes[4]).toBe(`${tr.remaining(7)} Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.`); // 5 hamle bitti
     expect(notes[5]).toBe(`${tr.halfway} Sağ katmanı kendine çevir. Bir tık.`); // 6 hamle bitti
     expect(notes[9]).toBe(`${tr.remaining(2)} Sağ katmanı kendine çevir. Bir tık.`); // 10 hamle bitti
-    expect(notes[0]).toBe('Üst katmanı sola çevir. Bir tık.');
+    expect(notes[0]).toBe('Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.');
   });
 
   it('çözücü hata verirse başa döner', async () => {

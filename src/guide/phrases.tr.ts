@@ -15,8 +15,9 @@ export const tr = {
   quarter: {
     R: { 1: 'ileri çevir', 3: 'kendine çevir' },
     L: { 1: 'kendine çevir', 3: 'ileri çevir' },
-    U: { 1: 'sola çevir', 3: 'sağa çevir' },
-    D: { 1: 'sağa çevir', 3: 'sola çevir' },
+    // 'Sola çevir' iki türlü anlaşılıyordu; hangi kenarın nereye gittiği açıkça söylenir.
+    U: { 1: 'çevir, ön kenarı sola gitsin', 3: 'çevir, ön kenarı sağa gitsin' },
+    D: { 1: 'çevir, ön kenarı sağa gitsin', 3: 'çevir, ön kenarı sola gitsin' },
     F: { 1: 'sağa yatır', 3: 'sola yatır' },
     B: { 1: 'sola yatır', 3: 'sağa yatır' },
   } satisfies Record<Face, { 1: string; 3: string }>,

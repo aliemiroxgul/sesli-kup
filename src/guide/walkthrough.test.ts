@@ -25,7 +25,7 @@ describe('Walkthrough', () => {
     expect(last()).toBe('Sağ katmanı ileri çevir. Bir tık.');
     await walkthrough.next();
     await walkthrough.whereAmI();
-    expect(last()).toBe(`${tr.whereAmI(2, 2)} Üst katmanı sola çevir. Bir tık.`);
+    expect(last()).toBe(`${tr.whereAmI(2, 2)} Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.`);
   });
 
   it('son hamleden sonra false döner ve bir şey söylemez', async () => {
@@ -40,8 +40,8 @@ describe('Walkthrough', () => {
   it('yarıyı geçince ve her beş hamlede ilerlemeyi söyler', async () => {
     const { walkthrough, said } = setup("R U R' U' R U R' U' R U R' U'");
     for (let i = 0; i < 11; i++) await walkthrough.next();
-    expect(said[0]).toBe('Üst katmanı sola çevir. Bir tık.');
-    expect(said[4]).toBe(`${tr.remaining(7)} Üst katmanı sola çevir. Bir tık.`);
+    expect(said[0]).toBe('Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.');
+    expect(said[4]).toBe(`${tr.remaining(7)} Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.`);
     expect(said[5]).toBe(`${tr.halfway} Sağ katmanı kendine çevir. Bir tık.`);
     expect(said[9]).toBe(`${tr.remaining(2)} Sağ katmanı kendine çevir. Bir tık.`);
   });
