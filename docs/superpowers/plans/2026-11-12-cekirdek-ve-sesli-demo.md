@@ -112,7 +112,7 @@ L7 L8 L9     F7 F8 F9     R7 R8 R9     B7 B8 B9
   - `isFace(value: string): value is Face`
   - npm betikleri: `npm test`, `npm run test:slow`, `npm run typecheck`, `npm run build`, `npm run dev`
 
-- [ ] **Step 1: Git deposunu başlat ve `.gitignore` yaz**
+- [x] **Step 1: Git deposunu başlat ve `.gitignore` yaz**
 
 Run: `git init`
 
@@ -123,7 +123,7 @@ node_modules/
 dist/
 ```
 
-- [ ] **Step 2: `package.json` yaz**
+- [x] **Step 2: `package.json` yaz**
 
 ```json
 {
@@ -151,12 +151,12 @@ dist/
 }
 ```
 
-- [ ] **Step 3: Bağımlılıkları kur**
+- [x] **Step 3: Bağımlılıkları kur**
 
 Run: `npm install`
 Expected: hata yok; `node_modules/` ve `package-lock.json` oluşur.
 
-- [ ] **Step 4: `tsconfig.json` ve `vite.config.ts` yaz**
+- [x] **Step 4: `tsconfig.json` ve `vite.config.ts` yaz**
 
 `tsconfig.json`:
 
@@ -193,7 +193,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 5: Başarısız testi yaz**
+- [x] **Step 5: Başarısız testi yaz**
 
 `src/cube/facelets.test.ts`:
 
@@ -220,12 +220,12 @@ describe('facelets', () => {
 });
 ```
 
-- [ ] **Step 6: Testin başarısız olduğunu gör**
+- [x] **Step 6: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/facelets.test.ts`
 Expected: FAIL — `./facelets` modülü bulunamaz.
 
-- [ ] **Step 7: `src/cube/facelets.ts` yaz**
+- [x] **Step 7: `src/cube/facelets.ts` yaz**
 
 ```ts
 export const FACES = ['U', 'R', 'F', 'D', 'L', 'B'] as const;
@@ -241,17 +241,17 @@ export function isFace(value: string): value is Face {
 }
 ```
 
-- [ ] **Step 8: Testin geçtiğini gör**
+- [x] **Step 8: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/facelets.test.ts`
 Expected: PASS — 3 test.
 
-- [ ] **Step 9: Tip denetimi**
+- [x] **Step 9: Tip denetimi**
 
 Run: `npm run typecheck`
 Expected: çıktı yok, çıkış kodu 0.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add .gitignore package.json package-lock.json tsconfig.json vite.config.ts src docs
@@ -280,7 +280,7 @@ Hamle permütasyonları elle yazılmaz; her karenin 3B konumundan ve baktığı 
   - `invertMoves(moves: readonly Move[]): Move[]`
   - `cubejs` modülünün tip bildirimi (varsayılan dışa aktarım `Cube` sınıfı)
 
-- [ ] **Step 1: `cubejs` tip bildirimini yaz**
+- [x] **Step 1: `cubejs` tip bildirimini yaz**
 
 `cubejs` paketi tip bildirimi içermez. `src/types/cubejs.d.ts`:
 
@@ -297,7 +297,7 @@ declare module 'cubejs' {
 }
 ```
 
-- [ ] **Step 2: Başarısız testi yaz**
+- [x] **Step 2: Başarısız testi yaz**
 
 `src/cube/moves.test.ts`:
 
@@ -382,12 +382,12 @@ describe('invertMoves', () => {
 });
 ```
 
-- [ ] **Step 3: Testin başarısız olduğunu gör**
+- [x] **Step 3: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/moves.test.ts`
 Expected: FAIL — `./moves` modülü bulunamaz.
 
-- [ ] **Step 4: `src/cube/moves.ts` yaz**
+- [x] **Step 4: `src/cube/moves.ts` yaz**
 
 ```ts
 import { FACES, isFace, type Face, type Facelets } from './facelets';
@@ -520,12 +520,12 @@ export function invertMoves(moves: readonly Move[]): Move[] {
 }
 ```
 
-- [ ] **Step 5: Testin geçtiğini gör**
+- [x] **Step 5: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/moves.test.ts`
 Expected: PASS — 11 test.
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -567,7 +567,7 @@ Denetim sırası ve anlamı:
 | `edge-flip` | Kenar çevrilmelerinin toplamı 2'ye bölünmüyor |
 | `parity` | Köşe ve kenar yer değişimlerinin tekliği-çiftliği farklı |
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/cube/validate.test.ts`:
 
@@ -642,12 +642,12 @@ describe('validateCube', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/validate.test.ts`
 Expected: FAIL — `./validate` modülü bulunamaz.
 
-- [ ] **Step 3: `src/cube/validate.ts` yaz**
+- [x] **Step 3: `src/cube/validate.ts` yaz**
 
 ```ts
 import { FACES, isFace, type Face, type Facelets } from './facelets';
@@ -761,12 +761,12 @@ export function validateCube(facelets: Facelets): ValidationResult {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/validate.test.ts`
 Expected: PASS — 11 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -790,7 +790,7 @@ git commit -m "feat: küp geçerlilik denetimi"
   - `randomScramble(length: number, random?: () => number): Move[]` — `random` verilmezse `Math.random` kullanılır
   - `seededRandom(seed: number): () => number` — yalnızca testlerde kullanılır
 
-- [ ] **Step 1: Test yardımcısını yaz**
+- [x] **Step 1: Test yardımcısını yaz**
 
 `src/testing/seeded-random.ts`:
 
@@ -808,7 +808,7 @@ export function seededRandom(seed: number): () => number {
 }
 ```
 
-- [ ] **Step 2: Başarısız testi yaz**
+- [x] **Step 2: Başarısız testi yaz**
 
 `src/cube/scramble.test.ts`:
 
@@ -847,12 +847,12 @@ describe('randomScramble', () => {
 });
 ```
 
-- [ ] **Step 3: Testin başarısız olduğunu gör**
+- [x] **Step 3: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/scramble.test.ts`
 Expected: FAIL — `./scramble` modülü bulunamaz.
 
-- [ ] **Step 4: `src/cube/scramble.ts` yaz**
+- [x] **Step 4: `src/cube/scramble.ts` yaz**
 
 ```ts
 import { FACES, type Face } from './facelets';
@@ -879,12 +879,12 @@ export function randomScramble(length: number, random: () => number = Math.rando
 }
 ```
 
-- [ ] **Step 5: Testin geçtiğini gör**
+- [x] **Step 5: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/scramble.test.ts`
 Expected: PASS — 4 test.
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -910,7 +910,7 @@ git commit -m "feat: rastgele karıştırma üreteci"
   - `initSolver(): void` — tabloları hazırlar; ikinci çağrı hiçbir şey yapmaz
   - `solve(facelets: Facelets): Move[]` — çözülmüş küpte `[]` döner; geçersiz küpte `Error('invalid cube: <neden>')` fırlatır
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/solver/solve.test.ts`:
 
@@ -952,12 +952,12 @@ describe('solve', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/solver/solve.test.ts`
 Expected: FAIL — `./solve` modülü bulunamaz.
 
-- [ ] **Step 3: `src/solver/solve.ts` yaz**
+- [x] **Step 3: `src/solver/solve.ts` yaz**
 
 ```ts
 import Cube from 'cubejs';
@@ -983,17 +983,17 @@ export function solve(facelets: Facelets): Move[] {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/solver/solve.test.ts`
 Expected: PASS — 4 test, yaklaşık 5 saniye.
 
-- [ ] **Step 5: 1000 karışıklık testini çalıştır**
+- [x] **Step 5: 1000 karışıklık testini çalıştır**
 
 Run: `npm run test:slow`
 Expected: PASS — 4 test, yaklaşık 1 dakika. Test adı "rastgele 1000 karışıklığı en çok 22 hamlede çözer" olmalı.
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1020,7 +1020,7 @@ Taslak bölüm 7.5'teki tablo. Dönüş yönü saat yönüyle değil, elin gitti
   - `type Phrases = typeof tr`
   - `moveToPhrase(move: Move, phrases?: Phrases): string`
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/guide/phrase.test.ts`:
 
@@ -1068,12 +1068,12 @@ describe('moveToPhrase', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/guide/phrase.test.ts`
 Expected: FAIL — `./phrase` modülü bulunamaz.
 
-- [ ] **Step 3: `src/guide/phrases.tr.ts` yaz**
+- [x] **Step 3: `src/guide/phrases.tr.ts` yaz**
 
 ```ts
 import type { Face } from '../cube/facelets';
@@ -1118,7 +1118,7 @@ export const tr = {
 export type Phrases = typeof tr;
 ```
 
-- [ ] **Step 4: `src/guide/phrase.ts` yaz**
+- [x] **Step 4: `src/guide/phrase.ts` yaz**
 
 ```ts
 import type { Move } from '../cube/moves';
@@ -1132,12 +1132,12 @@ export function moveToPhrase(move: Move, phrases: Phrases = tr): string {
 }
 ```
 
-- [ ] **Step 5: Testin geçtiğini gör**
+- [x] **Step 5: Testin geçtiğini gör**
 
 Run: `npx vitest run src/guide/phrase.test.ts`
 Expected: PASS — 16 test.
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1168,7 +1168,7 @@ git commit -m "feat: Türkçe hamle dili"
     - `current(): Step | undefined`
     - `advance(): Step | undefined` — sıradaki adıma geçer; dizi bittiyse `undefined`
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/guide/session.test.ts`:
 
@@ -1219,12 +1219,12 @@ describe('GuideSession', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/guide/session.test.ts`
 Expected: FAIL — `./session` modülü bulunamaz.
 
-- [ ] **Step 3: `src/guide/session.ts` yaz**
+- [x] **Step 3: `src/guide/session.ts` yaz**
 
 ```ts
 import type { Move } from '../cube/moves';
@@ -1270,12 +1270,12 @@ export class GuideSession {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/guide/session.test.ts`
 Expected: PASS — 5 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1306,7 +1306,7 @@ Tarayıcının konuşma motorunu (Web Speech API) sarar. Motor ve cümle nesnesi
     - `unlock(): void` — ilk dokunuşta çağrılır
     - `say(text: string): Promise<void>` — süren konuşmayı keser; konuşma bitince veya hata verince çözülür, hiç reddetmez
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/speech/speaker.test.ts`:
 
@@ -1409,12 +1409,12 @@ describe('Speaker', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/speech/speaker.test.ts`
 Expected: FAIL — `./speaker` modülü bulunamaz.
 
-- [ ] **Step 3: `src/speech/speaker.ts` yaz**
+- [x] **Step 3: `src/speech/speaker.ts` yaz**
 
 ```ts
 export type SpeechRate = 'slow' | 'normal' | 'fast';
@@ -1462,12 +1462,12 @@ export class Speaker {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/speech/speaker.test.ts`
 Expected: PASS — 7 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1495,7 +1495,7 @@ Tek dokunuş, çift dokunuş ve uzun basışı ayırır. Tek dokunuş, ikinci do
   - `interface TapRecognizer { down(): void; up(): void; cancel(): void }`
   - `createTapRecognizer(handlers: TapHandlers, options?: TapOptions): TapRecognizer`
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/ui/gestures.test.ts`:
 
@@ -1574,12 +1574,12 @@ describe('createTapRecognizer', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/ui/gestures.test.ts`
 Expected: FAIL — `./gestures` modülü bulunamaz.
 
-- [ ] **Step 3: `src/ui/gestures.ts` yaz**
+- [x] **Step 3: `src/ui/gestures.ts` yaz**
 
 ```ts
 export interface TapHandlers {
@@ -1645,12 +1645,12 @@ export function createTapRecognizer(
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/ui/gestures.test.ts`
 Expected: PASS — 5 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1679,7 +1679,7 @@ git commit -m "feat: dokunma hareketi ayırıcı"
   - `createSolverClient(post: (request: SolveRequest) => void): SolverClient`
   - Worker protokolü: `SolveRequest` alır, aynı `id` ile `SolveResponse` gönderir. Tablolar worker açılırken hazırlanır.
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/solver/client.test.ts`:
 
@@ -1722,12 +1722,12 @@ describe('createSolverClient', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/solver/client.test.ts`
 Expected: FAIL — `./client` modülü bulunamaz.
 
-- [ ] **Step 3: `src/solver/client.ts` yaz**
+- [x] **Step 3: `src/solver/client.ts` yaz**
 
 ```ts
 import type { Facelets } from '../cube/facelets';
@@ -1770,12 +1770,12 @@ export function createSolverClient(post: (request: SolveRequest) => void): Solve
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/solver/client.test.ts`
 Expected: PASS — 4 test.
 
-- [ ] **Step 5: `src/solver/solver.worker.ts` yaz**
+- [x] **Step 5: `src/solver/solver.worker.ts` yaz**
 
 Worker'ın birim testi yoktur; içindeki mantık (`solve`) Task 5'te sınandı. Kendisi Task 12'de tarayıcıda sınanır.
 
@@ -1798,7 +1798,7 @@ self.onmessage = (event: MessageEvent<SolveRequest>) => {
 };
 ```
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1841,7 +1841,7 @@ Aşamalar: `idle` → `scramble` → `thinking` → `solve` → `done`.
     - `doubleTap(): Promise<void>`
     - `longPress(): Promise<void>`
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/app/demo.test.ts`:
 
@@ -1975,12 +1975,12 @@ describe('Demo', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/app/demo.test.ts`
 Expected: FAIL — `./demo` modülü bulunamaz.
 
-- [ ] **Step 3: `src/app/demo.ts` yaz**
+- [x] **Step 3: `src/app/demo.ts` yaz**
 
 ```ts
 import { SOLVED, type Facelets } from '../cube/facelets';
@@ -2092,12 +2092,12 @@ export class Demo {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/app/demo.test.ts`
 Expected: PASS — 8 test.
 
-- [ ] **Step 5: Bütün testler, tip denetimi ve commit**
+- [x] **Step 5: Bütün testler, tip denetimi ve commit**
 
 Run: `npm test`
 Expected: PASS — 11 dosya, 78 test.
@@ -2123,7 +2123,7 @@ Parçaları bir sayfada birleştirir. Ekran tek bir tam ekran düğmedir; son s�
 - Consumes: `randomScramble` (`scramble.ts`); `tr` (`phrases.tr.ts`); `createSolverClient`, `SolveResponse` (`client.ts`); `Speaker` (`speaker.ts`); `createTapRecognizer` (`gestures.ts`); `Demo` (`demo.ts`); `src/solver/solver.worker.ts`
 - Produces: çalışan sayfa. Sayfada `#surface` (düğme) ve `#caption` (cümle yazısı) bulunur. Karıştırma uzunluğu 12 hamledir.
 
-- [ ] **Step 1: `index.html` yaz**
+- [x] **Step 1: `index.html` yaz**
 
 ```html
 <!doctype html>
@@ -2143,7 +2143,7 @@ Parçaları bir sayfada birleştirir. Ekran tek bir tam ekran düğmedir; son s�
 </html>
 ```
 
-- [ ] **Step 2: `src/app/style.css` yaz**
+- [x] **Step 2: `src/app/style.css` yaz**
 
 ```css
 :root {
@@ -2185,7 +2185,7 @@ body {
 }
 ```
 
-- [ ] **Step 3: `src/app/main.ts` yaz**
+- [x] **Step 3: `src/app/main.ts` yaz**
 
 ```ts
 import { randomScramble } from '../cube/scramble';
@@ -2251,12 +2251,12 @@ window.addEventListener('keydown', (event) => {
 caption.textContent = tr.idle;
 ```
 
-- [ ] **Step 4: Derleme**
+- [x] **Step 4: Derleme**
 
 Run: `npm run build`
 Expected: tip hatası yok; `dist/index.html`, `dist/assets/index-*.js`, `dist/assets/index-*.css` ve `dist/assets/solver.worker-*.js` oluşur.
 
-- [ ] **Step 5: Geliştirme sunucusu ayarını yaz**
+- [x] **Step 5: Geliştirme sunucusu ayarını yaz**
 
 `.claude/launch.json`:
 
@@ -2274,7 +2274,7 @@ Expected: tip hatası yok; `dist/index.html`, `dist/assets/index-*.js`, `dist/as
 }
 ```
 
-- [ ] **Step 6: Tarayıcıda doğrula**
+- [x] **Step 6: Tarayıcıda doğrula**
 
 Sunucuyu başlat (`npm run dev`) ve `http://localhost:5173` adresini aç. Sırayla denetle:
 
@@ -2290,6 +2290,8 @@ Sunucuyu başlat (`npm run dev`) ve `http://localhost:5173` adresini aç. Sıray
 
 Adım 6'da çözüm hiç gelmiyorsa (yazı "Bir saniye, düşünüyorum."da kalıyorsa) konsoldaki worker hatasını oku; bu, planın tarayıcıda önceden doğrulanamayan tek parçasıdır.
 
+**Uygulama notu (12 Kasım 2026):** Adım 6 ilk denemede worker hatası verdi: `Cannot read properties of undefined (reading 'Cube')`. Neden: `cubejs/lib/solve.js` CommonJS'teki üst düzey `this` değerine güvenir (`this.Cube || require('./cube')`); Vite 8'in derleyicisi (Rolldown) bu `this` değerini `undefined` yapar. Node'da görülmediği için testler bunu yakalamaz. Düzeltme `vite.config.ts` içindedir: `optimizeDeps.rolldownOptions` ve `worker.rolldownOptions` için `context: 'globalThis'`. Bu dosya artık Task 1'deki bloktan bu iki ayarla ayrılır. Düzeltmeden sonra dokuz denetimin hepsi geçti; ayrıca sayfanın söylediği 12 karıştırma ve 16 çözüm hamlesi küp modeline uygulanınca çözülmüş küp çıktı. Uzun basış, fare basılı tutulamadığı için yapay `pointerdown`/`pointerup` olaylarıyla denendi.
+
 - [ ] **Step 7: Sesle ve gerçek küple doğrula (insan yapar)**
 
 Bu adımı bir ajan yapamaz; kullanıcı yapar ve sonucu bildirir.
@@ -2299,7 +2301,7 @@ Bu adımı bir ajan yapamaz; kullanıcı yapar ve sonucu bildirir.
 3. Küp çözülmüş çıkmazsa hangi cümlenin kafa karıştırdığını not et. Cümleler yalnızca `src/guide/phrases.tr.ts` içinde düzeltilir.
 4. Aynı denemeyi gözlerin kapalı yap. Takıldığın yerleri not et.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add index.html src/app/style.css src/app/main.ts .claude/launch.json
