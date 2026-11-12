@@ -131,7 +131,7 @@ Taranan yüzleri küpe yerleştirmek ve kullanıcının küpü nasıl çevirdiğ
   - `rotateCube(facelets: Facelets, axis: Axis, turns: number): Facelets`
   - `CUBE_ROTATIONS: readonly Permutation[]` — küpün 24 duruşu
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/cube/rotate.test.ts`:
 
@@ -255,12 +255,12 @@ describe('CUBE_ROTATIONS', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/rotate.test.ts`
 Expected: FAIL — `./rotate` modülü bulunamaz.
 
-- [ ] **Step 3: `src/cube/rotate.ts` yaz**
+- [x] **Step 3: `src/cube/rotate.ts` yaz**
 
 `src/cube/rotate.ts`:
 
@@ -396,12 +396,12 @@ function buildAllRotations(): Permutation[] {
 export const CUBE_ROTATIONS: readonly Permutation[] = buildAllRotations();
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/rotate.test.ts`
 Expected: PASS — 13 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -432,7 +432,7 @@ Taslak bölüm 7.3. Renkler yüz okunurken değil, altı yüz tamamlanınca birl
   - `averageRgb(colors: readonly Rgb[]): Rgb`
   - `classifyStickers(samples: readonly Rgb[]): number[]` — 54 örnek alır (k. yüzün kareleri 9k…9k+8, merkezi 9k+4), 54 renk numarası döner; 54'ten farklı sayıda örnekte `Error('expected 54 samples, got <sayı>')` fırlatır
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/cube/colors.test.ts`:
 
@@ -551,12 +551,12 @@ describe('classifyStickers', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/colors.test.ts`
 Expected: FAIL — `./colors` modülü bulunamaz.
 
-- [ ] **Step 3: `src/cube/colors.ts` yaz**
+- [x] **Step 3: `src/cube/colors.ts` yaz**
 
 `src/cube/colors.ts`:
 
@@ -686,12 +686,12 @@ export function classifyStickers(samples: readonly Rgb[]): number[] {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/colors.test.ts`
 Expected: PASS — 8 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -719,7 +719,7 @@ Testler gerçek bir küpü benzetir: küpü kullanıcı gibi çevirir, kameranı
   - `type AssembleResult = { ok: true; facelets: Facelets; deviations: number } | { ok: false; reason: 'unreadable' | 'ambiguous' }`
   - `assembleScan(faces: readonly (readonly number[])[]): AssembleResult` — girdi tarama sırasıyla altı yüz; her yüz kameranın gördüğü gibi dokuz renk numarası, k. yüzün merkezi k. `deviations`, kullanıcının istenen dönüşlerden kaç adımda ayrıldığıdır.
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/cube/assemble.test.ts`:
 
@@ -842,12 +842,12 @@ describe('assembleScan', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/cube/assemble.test.ts`
 Expected: FAIL — `./assemble` modülü bulunamaz.
 
-- [ ] **Step 3: `src/cube/assemble.ts` yaz**
+- [x] **Step 3: `src/cube/assemble.ts` yaz**
 
 `src/cube/assemble.ts`:
 
@@ -990,12 +990,12 @@ export function assembleScan(faces: readonly (readonly number[])[]): AssembleRes
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/cube/assemble.test.ts`
 Expected: PASS — 9 test, yaklaşık 3 saniye.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1036,7 +1036,7 @@ Gerçek kamera olmadığı için testler yapay görüntü kullanır. `render.ts`
   - `interface FaceReading { samples: Rgb[]; center: Point; size: number; angle: number; brightness: number; glare: number; origin: Point; u: Point; v: Point }` — `center` görüntüye oranla 0–1, `size` kısa kenara oran, `angle` derece, hücre ortası = `origin + sütun·u + satır·v` (piksel)
   - `readFace(frame: Frame, settings: VisionSettings): FaceReading | null`
 
-- [ ] **Step 1: Tipleri ve profili yaz**
+- [x] **Step 1: Tipleri ve profili yaz**
 
 `src/vision/frame.ts`:
 
@@ -1102,7 +1102,7 @@ export const standardCube: CubeProfile = {
 };
 ```
 
-- [ ] **Step 2: Yapay görüntü çiziciyi yaz**
+- [x] **Step 2: Yapay görüntü çiziciyi yaz**
 
 `src/vision/render.ts`:
 
@@ -1186,7 +1186,7 @@ export function renderFace(scene: Scene): Frame {
 }
 ```
 
-- [ ] **Step 3: Başarısız testi yaz**
+- [x] **Step 3: Başarısız testi yaz**
 
 `src/vision/read-face.test.ts`:
 
@@ -1292,12 +1292,12 @@ describe('readFace', () => {
 });
 ```
 
-- [ ] **Step 4: Testin başarısız olduğunu gör**
+- [x] **Step 4: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/vision/read-face.test.ts`
 Expected: FAIL — `./read-face` modülü bulunamaz.
 
-- [ ] **Step 5: Kare bulucuyu yaz**
+- [x] **Step 5: Kare bulucuyu yaz**
 
 `src/vision/squares.ts`:
 
@@ -1445,7 +1445,7 @@ export function findSquares(frame: Frame, settings: VisionSettings): Square[] {
 }
 ```
 
-- [ ] **Step 6: Izgara kurucuyu yaz**
+- [x] **Step 6: Izgara kurucuyu yaz**
 
 `src/vision/lattice.ts`:
 
@@ -1612,7 +1612,7 @@ export function fitLattice(squares: readonly Square[], minSquares: number): Latt
 }
 ```
 
-- [ ] **Step 7: Yüz okuyucuyu yaz**
+- [x] **Step 7: Yüz okuyucuyu yaz**
 
 `src/vision/read-face.ts`:
 
@@ -1710,12 +1710,12 @@ export function readFace(frame: Frame, settings: VisionSettings): FaceReading | 
 }
 ```
 
-- [ ] **Step 8: Testin geçtiğini gör**
+- [x] **Step 8: Testin geçtiğini gör**
 
 Run: `npx vitest run src/vision/read-face.test.ts`
 Expected: PASS — 11 test.
 
-- [ ] **Step 9: Tip denetimi ve commit**
+- [x] **Step 9: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1743,7 +1743,7 @@ Taslak bölüm 6.3'teki tablo. Ölçümlerden tek bir yönlendirme seçilir. Ön
   - `alignmentHint(reading: FaceReading | null, options?: AlignmentOptions): Hint`
   - `closeness(reading: FaceReading, options?: AlignmentOptions): number` — 0 uzak, 1 yerinde
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/scan/alignment.test.ts`:
 
@@ -1822,12 +1822,12 @@ describe('closeness', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/scan/alignment.test.ts`
 Expected: FAIL — `./alignment` modülü bulunamaz.
 
-- [ ] **Step 3: `src/scan/alignment.ts` yaz**
+- [x] **Step 3: `src/scan/alignment.ts` yaz**
 
 `src/scan/alignment.ts`:
 
@@ -1909,12 +1909,12 @@ export function closeness(reading: FaceReading, options: AlignmentOptions = {}):
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/scan/alignment.test.ts`
 Expected: PASS — 10 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -1944,7 +1944,7 @@ Taslak bölüm 6.3: yüz yaklaşık yarım saniye boyunca aynı okunursa kendili
     - `reset(): void`
     - `push(samples: readonly Rgb[], now: number): Rgb[] | null` — yüz kararlıysa okumaların ortalamasını döner ve baştan sayar
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/scan/stabilizer.test.ts`:
 
@@ -2016,12 +2016,12 @@ describe('facesMatch', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/scan/stabilizer.test.ts`
 Expected: FAIL — `./stabilizer` modülü bulunamaz.
 
-- [ ] **Step 3: `src/scan/stabilizer.ts` yaz**
+- [x] **Step 3: `src/scan/stabilizer.ts` yaz**
 
 `src/scan/stabilizer.ts`:
 
@@ -2081,12 +2081,12 @@ export class FaceStabilizer {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/scan/stabilizer.test.ts`
 Expected: PASS — 7 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -2128,7 +2128,7 @@ Konuşma kuralları: bir cümle söylenirken ve bittikten sonraki iki saniye iç
     - `whereAmI(): Promise<void>`
     - `handle(reading: FaceReading | null): ScanEvent`
 
-- [ ] **Step 1: Tarama cümlelerini ekle**
+- [x] **Step 1: Tarama cümlelerini ekle**
 
 Aşağıdaki bloğu olduğu gibi dosyanın sonuna ekle. Dosyadaki `tr` nesnesi ve Plan 1'den sonra elle düzeltilmiş cümleler olduğu gibi kalır.
 
@@ -2176,7 +2176,7 @@ export const trScan = {
 export type ScanPhrases = typeof trScan;
 ```
 
-- [ ] **Step 2: Dil kuralı testini yaz ve çalıştır**
+- [x] **Step 2: Dil kuralı testini yaz ve çalıştır**
 
 Bu test hem Plan 1'in hem bu planın cümlelerini denetler; cümleler zaten yazıldığı için doğrudan geçer.
 
@@ -2219,7 +2219,7 @@ describe('Türkçe cümleler', () => {
 Run: `npx vitest run src/guide/phrases.test.ts`
 Expected: PASS — 3 test.
 
-- [ ] **Step 3: Başarısız oturum testini yaz**
+- [x] **Step 3: Başarısız oturum testini yaz**
 
 `src/scan/session.test.ts`:
 
@@ -2391,12 +2391,12 @@ describe('ScanSession', () => {
 });
 ```
 
-- [ ] **Step 4: Testin başarısız olduğunu gör**
+- [x] **Step 4: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/scan/session.test.ts`
 Expected: FAIL — `./session` modülü bulunamaz.
 
-- [ ] **Step 5: `src/scan/session.ts` yaz**
+- [x] **Step 5: `src/scan/session.ts` yaz**
 
 `src/scan/session.ts`:
 
@@ -2532,12 +2532,12 @@ export class ScanSession {
 }
 ```
 
-- [ ] **Step 6: Testin geçtiğini gör**
+- [x] **Step 6: Testin geçtiğini gör**
 
 Run: `npx vitest run src/scan/session.test.ts`
 Expected: PASS — 9 test.
 
-- [ ] **Step 7: Tip denetimi ve commit**
+- [x] **Step 7: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -2568,7 +2568,7 @@ Plan 1'deki demo, çözümü söyleme mantığını kendi içinde tutuyordu. Ç�
     - `whereAmI(): Promise<void>`
     - `next(): Promise<boolean>` — sıradaki hamleyi söyler; hamle kalmadıysa hiçbir şey söylemez ve `false` döner
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/guide/walkthrough.test.ts`:
 
@@ -2630,12 +2630,12 @@ describe('Walkthrough', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/guide/walkthrough.test.ts`
 Expected: FAIL — `./walkthrough` modülü bulunamaz.
 
-- [ ] **Step 3: `src/guide/walkthrough.ts` yaz**
+- [x] **Step 3: `src/guide/walkthrough.ts` yaz**
 
 `src/guide/walkthrough.ts`:
 
@@ -2696,12 +2696,12 @@ export class Walkthrough {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/guide/walkthrough.test.ts`
 Expected: PASS — 5 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -2731,7 +2731,7 @@ Taslak bölüm 7.7. Onay sesi ("ding") ve hizalama tonu Web Audio ile üretilir;
     - `ding(): void`
     - `align(score: number | null): void`
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/speech/tones.test.ts`:
 
@@ -2843,12 +2843,12 @@ describe('Tones', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/speech/tones.test.ts`
 Expected: FAIL — `./tones` modülü bulunamaz.
 
-- [ ] **Step 3: `src/speech/tones.ts` yaz**
+- [x] **Step 3: `src/speech/tones.ts` yaz**
 
 `src/speech/tones.ts`:
 
@@ -2919,12 +2919,12 @@ export class Tones {
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/speech/tones.test.ts`
 Expected: PASS — 5 test.
 
-- [ ] **Step 5: Tip denetimi ve commit**
+- [x] **Step 5: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -2953,7 +2953,7 @@ Görüntü işleme ana iş parçacığında yapılırsa ses ve dokunma takılır
   - `createVisionClient(post: (request: VisionRequest, transfer: Transferable[]) => void): VisionClient`
   - Worker protokolü: `VisionRequest` alır, aynı `id` ile `VisionResponse` gönderir. `read` çağrısından sonra görüntünün baytları kullanılamaz.
 
-- [ ] **Step 1: Başarısız testi yaz**
+- [x] **Step 1: Başarısız testi yaz**
 
 `src/vision/client.test.ts`:
 
@@ -2998,12 +2998,12 @@ describe('createVisionClient', () => {
 });
 ```
 
-- [ ] **Step 2: Testin başarısız olduğunu gör**
+- [x] **Step 2: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/vision/client.test.ts`
 Expected: FAIL — `./client` modülü bulunamaz.
 
-- [ ] **Step 3: `src/vision/client.ts` yaz**
+- [x] **Step 3: `src/vision/client.ts` yaz**
 
 `src/vision/client.ts`:
 
@@ -3057,12 +3057,12 @@ export function createVisionClient(
 }
 ```
 
-- [ ] **Step 4: Testin geçtiğini gör**
+- [x] **Step 4: Testin geçtiğini gör**
 
 Run: `npx vitest run src/vision/client.test.ts`
 Expected: PASS — 3 test.
 
-- [ ] **Step 5: Worker'ı yaz**
+- [x] **Step 5: Worker'ı yaz**
 
 Worker'ın birim testi yoktur; içindeki mantık (`readFace`) Task 4'te sınandı. Kendisi Task 12'de tarayıcıda sınanır.
 
@@ -3082,7 +3082,7 @@ self.onmessage = (event: MessageEvent<VisionRequest>) => {
 };
 ```
 
-- [ ] **Step 6: Tip denetimi ve commit**
+- [x] **Step 6: Tip denetimi ve commit**
 
 Run: `npm run typecheck`
 Expected: çıktı yok.
@@ -3133,7 +3133,7 @@ Testler gerçek kamera yerine yapay küp kullanır: `SyntheticSource` gerçek bi
     - `tap(): Promise<void>`, `doubleTap(): Promise<void>`, `longPress(): Promise<void>`
     - `frame(reading: FaceReading | null): void`
 
-- [ ] **Step 1: Görüntü kaynağı arayüzünü ve yapay kamerayı yaz**
+- [x] **Step 1: Görüntü kaynağı arayüzünü ve yapay kamerayı yaz**
 
 `src/camera/source.ts`:
 
@@ -3235,7 +3235,7 @@ export class SyntheticSource implements FrameSource {
 }
 ```
 
-- [ ] **Step 2: Başarısız testi yaz**
+- [x] **Step 2: Başarısız testi yaz**
 
 `src/app/solve.test.ts`:
 
@@ -3394,12 +3394,12 @@ describe('SolveApp', () => {
 });
 ```
 
-- [ ] **Step 3: Testin başarısız olduğunu gör**
+- [x] **Step 3: Testin başarısız olduğunu gör**
 
 Run: `npx vitest run src/app/solve.test.ts`
 Expected: FAIL — `./solve` modülü bulunamaz.
 
-- [ ] **Step 4: `src/app/solve.ts` yaz**
+- [x] **Step 4: `src/app/solve.ts` yaz**
 
 `src/app/solve.ts`:
 
@@ -3510,12 +3510,12 @@ export class SolveApp {
 }
 ```
 
-- [ ] **Step 5: Testin geçtiğini gör**
+- [x] **Step 5: Testin geçtiğini gör**
 
 Run: `npx vitest run src/app/solve.test.ts`
 Expected: PASS — 8 test, yaklaşık 6 saniye.
 
-- [ ] **Step 6: Bütün testler, tip denetimi ve commit**
+- [x] **Step 6: Bütün testler, tip denetimi ve commit**
 
 Run: `npm test`
 Expected: PASS — 23 dosya, 169 test.
@@ -3562,7 +3562,7 @@ Ekranda artık bir eşlikçi görünümü vardır (taslak bölüm 9): kameranın
   - `runLab(page: Page, source: FrameSource): void`
   - Sayfada `#surface` (düğme), `#view` (canvas) ve `#caption` (cümle yazısı) bulunur.
 
-- [ ] **Step 1: Kamera kaynağını yaz**
+- [x] **Step 1: Kamera kaynağını yaz**
 
 `src/camera/camera.ts`:
 
@@ -3609,7 +3609,7 @@ export class CameraSource implements FrameSource {
 }
 ```
 
-- [ ] **Step 2: Eşlikçi görünümü çizimini yaz**
+- [x] **Step 2: Eşlikçi görünümü çizimini yaz**
 
 `src/ui/overlay.ts`:
 
@@ -3664,7 +3664,7 @@ export function drawReading(canvas: HTMLCanvasElement, reading: FaceReading | nu
 }
 ```
 
-- [ ] **Step 3: Sayfanın ortak parçalarını ve görüntü döngüsünü yaz**
+- [x] **Step 3: Sayfanın ortak parçalarını ve görüntü döngüsünü yaz**
 
 `src/app/page.ts`:
 
@@ -3782,7 +3782,7 @@ export function watch(
 }
 ```
 
-- [ ] **Step 4: Üç kipi yaz**
+- [x] **Step 4: Üç kipi yaz**
 
 `src/app/run-demo.ts`:
 
@@ -3928,7 +3928,7 @@ export function runLab(page: Page, source: FrameSource): void {
 }
 ```
 
-- [ ] **Step 5: `src/app/main.ts` dosyasının tamamını değiştir**
+- [x] **Step 5: `src/app/main.ts` dosyasının tamamını değiştir**
 
 Eski içerik (demo bağlantısı) `run-demo.ts` ve `page.ts` dosyalarına taşındı.
 
@@ -3964,7 +3964,7 @@ else if (params.has('deney')) runLab(page, source);
 else runSolve(page, solver, source, synthetic);
 ```
 
-- [ ] **Step 6: `index.html` dosyasının tamamını değiştir**
+- [x] **Step 6: `index.html` dosyasının tamamını değiştir**
 
 Tek fark, düğmenin içine eklenen `#view` canvas'ıdır.
 
@@ -3989,7 +3989,7 @@ Tek fark, düğmenin içine eklenen `#view` canvas'ıdır.
 </html>
 ```
 
-- [ ] **Step 7: Stili ekle**
+- [x] **Step 7: Stili ekle**
 
 Aşağıdaki bloğu olduğu gibi dosyanın sonuna ekle.
 
@@ -4013,12 +4013,12 @@ Aşağıdaki bloğu olduğu gibi dosyanın sonuna ekle.
 }
 ```
 
-- [ ] **Step 8: Derleme**
+- [x] **Step 8: Derleme**
 
 Run: `npm run build`
 Expected: tip hatası yok; `dist/assets/` içinde `index-*.js`, `index-*.css`, `solver.worker-*.js` ve `vision.worker-*.js` oluşur.
 
-- [ ] **Step 9: Tarayıcıda yapay kamerayla doğrula**
+- [x] **Step 9: Tarayıcıda yapay kamerayla doğrula**
 
 Sunucuyu başlat (`npm run dev`) ve sırayla denetle:
 
@@ -4035,7 +4035,7 @@ Sunucuyu başlat (`npm run dev`) ve sırayla denetle:
 
 Adım 4'e gelinmiyorsa konsoldaki worker hatasını oku. Plan 1'de çözücü worker'ı böyle bir hata vermişti; nedeni ve düzeltmesi o planın Task 12 notundadır.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add src/camera/camera.ts src/ui/overlay.ts src/app index.html
