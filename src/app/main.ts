@@ -1,61 +1,27 @@
+import { CameraSource } from '../camera/camera';
+import { SyntheticSource } from '../camera/synthetic';
+import { SOLVED } from '../cube/facelets';
+import { applyMoves } from '../cube/moves';
 import { randomScramble } from '../cube/scramble';
-import { tr } from '../guide/phrases.tr';
 import { createSolverClient, type SolveResponse } from '../solver/client';
-import { Speaker } from '../speech/speaker';
-import { createTapRecognizer } from '../ui/gestures';
-import { Demo } from './demo';
+import { createPage } from './page';
+import { runDemo } from './run-demo';
+import { runLab } from './run-lab';
+import { runSolve } from './run-solve';
 import './style.css';
 
-const SCRAMBLE_LENGTH = 12;
-
-const surface = document.querySelector<HTMLButtonElement>('#surface');
-const caption = document.querySelector<HTMLElement>('#caption');
-if (!surface || !caption) throw new Error('page elements missing');
+// Adres kipleri: (yok) kamerayla çöz · ?demo kamerasız demo · ?deney deney sayfası
+// ?yapay kamera yerine yapay küp (kamerasız ve küpsüz deneme için; ?deney ile birlikte de olur)
+const params = new URLSearchParams(window.location.search);
+const page = createPage();
 
 const worker = new Worker(new URL('../solver/solver.worker.ts', import.meta.url), { type: 'module' });
-const client = createSolverClient((request) => worker.postMessage(request));
-worker.onmessage = (event: MessageEvent<SolveResponse>) => client.receive(event.data);
+const solver = createSolverClient((request) => worker.postMessage(request));
+worker.onmessage = (event: MessageEvent<SolveResponse>) => solver.receive(event.data);
 
-const speaker = new Speaker(window.speechSynthesis, (text) => new SpeechSynthesisUtterance(text));
+const synthetic = params.has('yapay') ? new SyntheticSource(applyMoves(SOLVED, randomScramble(20))) : undefined;
+const source = synthetic ?? new CameraSource();
 
-const demo = new Demo({
-  say: async (text) => {
-    caption.textContent = text;
-    await speaker.say(text);
-  },
-  solve: (facelets) => client.solve(facelets),
-  scramble: () => randomScramble(SCRAMBLE_LENGTH),
-});
-
-const taps = createTapRecognizer({
-  onTap: () => void demo.tap(),
-  onDoubleTap: () => void demo.doubleTap(),
-  onLongPress: () => void demo.longPress(),
-});
-
-let unlocked = false;
-surface.addEventListener('pointerdown', () => {
-  if (!unlocked) {
-    speaker.unlock();
-    unlocked = true;
-  }
-  taps.down();
-});
-surface.addEventListener('pointerup', () => taps.up());
-surface.addEventListener('pointercancel', () => taps.cancel());
-surface.addEventListener('contextmenu', (event) => event.preventDefault());
-
-// Klavye: boşluk veya Enter = sıradaki hamle, R = tekrar, N = neredeyim.
-window.addEventListener('keydown', (event) => {
-  if (event.repeat) return;
-  if (event.key === ' ' || event.key === 'Enter') {
-    event.preventDefault();
-    void demo.doubleTap();
-  } else if (event.key.toLowerCase() === 'r') {
-    void demo.tap();
-  } else if (event.key.toLowerCase() === 'n') {
-    void demo.longPress();
-  }
-});
-
-caption.textContent = tr.idle;
+if (params.has('demo')) runDemo(page, solver);
+else if (params.has('deney')) runLab(page, source);
+else runSolve(page, solver, source, synthetic);
