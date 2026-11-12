@@ -1,0 +1,54 @@
+import type { Move } from '../cube/moves';
+import { tr } from './phrases.tr';
+import { buildSteps, GuideSession } from './session';
+
+/** Bir çözümü hamle hamle söyler; ilerlemeyi de bildirir (taslak bölüm 6.5). */
+export class Walkthrough {
+  private readonly session: GuideSession;
+
+  constructor(
+    moves: readonly Move[],
+    private readonly say: (text: string) => Promise<void>,
+  ) {
+    this.session = new GuideSession(buildSteps(moves));
+  }
+
+  get total(): number {
+    return this.session.total;
+  }
+
+  /** Giriş cümlesini ve ilk hamleyi söyler. */
+  begin(intro: string): Promise<void> {
+    const first = this.session.current();
+    return this.say(first ? `${intro} ${first.text}` : intro);
+  }
+
+  /** Şu anki hamleyi yeniden söyler. */
+  async repeat(): Promise<void> {
+    const step = this.session.current();
+    if (step) await this.say(step.text);
+  }
+
+  /** Hamle numarasını ve hamleyi söyler. */
+  async whereAmI(): Promise<void> {
+    const step = this.session.current();
+    if (step) await this.say(`${tr.whereAmI(this.session.stepNumber, this.session.total)} ${step.text}`);
+  }
+
+  /** Sıradaki hamleye geçip onu söyler. Hamle kalmadıysa hiçbir şey söylemez ve false döner. */
+  async next(): Promise<boolean> {
+    const step = this.session.advance();
+    if (!step) return false;
+    const note = this.progressNote();
+    await this.say(note ? `${note} ${step.text}` : step.text);
+    return true;
+  }
+
+  private progressNote(): string {
+    const completed = this.session.stepNumber - 1;
+    const total = this.session.total;
+    if (completed === Math.ceil(total / 2)) return tr.halfway;
+    if (completed % 5 === 0) return tr.remaining(total - completed);
+    return '';
+  }
+}
