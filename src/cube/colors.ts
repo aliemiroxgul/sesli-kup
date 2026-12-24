@@ -1,3 +1,5 @@
+import { textureDistance, medianTexture, type CellTexture } from '../vision/texture';
+
 /** Kırmızı, yeşil, mavi; her biri 0–255. */
 export type Rgb = readonly [number, number, number];
 
@@ -117,7 +119,7 @@ export function deltaE2000(first: Lab, second: Lab, lightness = 1): number {
 }
 
 /** Kareler arası renk farkı: ışık değişimine dayanıklı olsun diye parlaklık yarı ağırlıkta. */
-function stickerDistance(a: Lab, b: Lab): number {
+export function stickerDistance(a: Lab, b: Lab): number {
   return deltaE2000(a, b, 2);
 }
 
@@ -206,6 +208,20 @@ export interface Classification {
 
 type Gain = [number, number, number];
 
+/** Rengin yanında kullanılan bilgiler: karelerin dokusu ve varsa kullanıcının tanıttığı yüzeyler. */
+export interface SurfaceEvidence {
+  /** 54 karenin dokusu, renk örnekleriyle aynı sırada. */
+  textures: readonly CellTexture[];
+  /**
+   * k. taramanın ortasındaki yüzeyin kayıtlı imzası (tanıtma modu). Varsa çapa dokusu buradan
+   * gelir ve kayıtlı renge uzaklık da maliyete girer.
+   */
+  signatures?: readonly { color: Rgb; texture: CellTexture }[];
+}
+
+/** Kayıtlı rengin payı: ışık değişmiş olabilir, taramanın kendi renkleri ağır basar. */
+const SIGNATURE_COLOR_WEIGHT = 0.3;
+
 /**
  * Altı yüzün 54 renk örneğini altı renge ayırır; ayrıntılı sonuç verir.
  *
@@ -213,7 +229,7 @@ type Gain = [number, number, number];
  * turuncu kırmızıya, sarı ağırlıklı bir yüzde beyaz sarıya kayar. Bu yüzden her taramanın
  * kendi ışık kazancı (kanal başına çarpan) etiketlerle birlikte kestirilir ve düzeltilir.
  */
-export function classifyDetailed(samples: readonly Rgb[]): Classification {
+export function classifyDetailed(samples: readonly Rgb[], evidence?: SurfaceEvidence): Classification {
   const expected = FACE_COUNT * STICKERS_PER_FACE;
   if (samples.length !== expected) throw new Error(`expected ${expected} samples, got ${samples.length}`);
 
@@ -235,11 +251,24 @@ export function classifyDetailed(samples: readonly Rgb[]): Classification {
   let anchors: Rgb[] = centers.map((index) => current[index] as Rgb);
   let labels: number[] = [];
   let distances: number[][] = [];
+  const { textures, signatures } = evidence ?? {};
+  let textureAnchors = signatures?.map((s) => s.texture) ?? centers.map((index) => textures?.[index]);
+  const signatureLabs = signatures?.map((s) => rgbToLab(s.color));
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const labs = current.map(linearToLab);
     const anchorLabs = anchors.map(linearToLab);
-    distances = labs.map((lab) => anchorLabs.map((anchor) => stickerDistance(lab, anchor)));
+    distances = labs.map((lab, index) =>
+      anchorLabs.map((anchor, color) => {
+        let distance = stickerDistance(lab, anchor);
+        const texture = textures?.[index];
+        const expected = textureAnchors[color];
+        if (texture && expected) distance += textureDistance(texture, expected);
+        const known = signatureLabs?.[color];
+        if (known) distance += SIGNATURE_COLOR_WEIGHT * stickerDistance(lab, known);
+        return distance;
+      }),
+    );
     const next = assignEvenly(others, distances, FACE_COUNT);
     centers.forEach((index, face) => {
       next[index] = face;
@@ -249,6 +278,9 @@ export function classifyDetailed(samples: readonly Rgb[]): Classification {
 
     // Merkez örneği logo veya parlama yüzünden sapmış olabilir; çapayı rengin ortalamasına çek.
     anchors = meanOf(current, labels);
+    if (textures && !signatures) {
+      textureAnchors = centers.map((_, color) => medianTexture(textures.filter((_, index) => labels[index] === color)));
+    }
 
     // Her taramanın kazancını, karelerinin atandıkları rengin ortalamasına en iyi uyacak biçimde kestir.
     for (let face = 0; face < FACE_COUNT; face++) {
@@ -298,8 +330,8 @@ export function classifyStickers(samples: readonly Rgb[]): number[] {
  * Adaylar, iki karenin rengini takas etmenin (renk sayıları korunur) maliyet artışına göre
  * sıralanır: tek takaslar ve en ucuz takaslardan ikişerli birleşimler birlikte.
  */
-export function labelCandidates(samples: readonly Rgb[], limit = 30): number[][] {
-  const { labels, distances } = classifyDetailed(samples);
+export function labelCandidates(samples: readonly Rgb[], limit = 30, evidence?: SurfaceEvidence): number[][] {
+  const { labels, distances } = classifyDetailed(samples, evidence);
   const cost = (sticker: number, color: number) => distances[sticker]?.[color] ?? 0;
   const movable = labels.map((_, index) => index).filter((index) => index % STICKERS_PER_FACE !== CENTER);
 

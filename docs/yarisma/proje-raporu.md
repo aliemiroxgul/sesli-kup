@@ -31,6 +31,11 @@ de yapamaz.
    düzeyi vardır: Birlikte yap, İpucuyla yap, Kendin yap. Kamera her aşamayı denetler; eksik
    parçayı adıyla söyler. "Kalanını birlikte bitirelim" köprüsüyle her oturum çözülmüş bir küple biter.
 
+6. **Baştan sona sesle kullanım:** Ana ekran tek bir dokunma alanıdır. Hesaba giriş, yüzey
+   tanıtma, çözme, tekrar, ipucu, hız ve duraklatma sesli komutla yapılır.
+7. **Renk ve doku birlikte:** Her karenin rengine ek olarak dokusu (Laplace ve Sobel varyansı)
+   ölçülür. Kullanıcı kendi yapıştırdığı altı malzemeyi "yüzey tanıt" ile uygulamaya öğretir.
+
 ## 4. Teknik yapı
 
 | Parça | Ne yapar |
@@ -41,10 +46,15 @@ de yapamaz.
 | Rehber (`src/guide`) | Hamle ve parça cümleleri; bütün Türkçe metin tek dosyadadır. |
 | Küp profilleri (`src/profile`) | Standart ve dokulu küp; renk, doku adı ve görüntü ayarları koda gömülmez. |
 | Ses (`src/speech`) | Ahenk Cep Türkçe konuşma modeli. Sabit cümleler önceden seslendirilip uygulamayla gelir (yaklaşık 1170 cümle, 15 MB); ipucu gibi değişen cümleler telefonda, ayrı iş parçacığında üretilir (17 MB model). İkisi de olmazsa cihazın kendi sesi kullanılır. |
+| Sesli asistan (`src/assistant`) | Ana ekranın durum makinesi: giriş, komutlar, yüzey tanıtma, çözüm. Web Speech API ile dinler ve konuşur; konuşurken mikrofonu kapatır. |
+| Yüzey tanıma (`src/surfaces`, `src/vision/texture.ts`) | Renk ve doku imzaları; tanıtma sırasında ayrılmış okumalarla doğruluk ölçümü. |
+| Hesap ve analiz (`src/account`, `src/stats`, `/analiz/`) | Kişi başına süre, hata, ipucu, komut ve tanıma ölçümleri; CSV ve yazdırma. |
 | Uygulama (`src/app`) | Çöz ve Öğren modlarının durum makineleri; kamera olmadan, yapay küple test edilir. |
 
-Gizlilik: görüntü cihazdan çıkmaz, sunucu ve hesap yoktur. İlerleme yalnızca cihazda saklanır.
-Uygulama bir kez açıldıktan sonra internetsiz çalışır.
+Gizlilik: görüntü cihazdan çıkmaz, projenin sunucusu yoktur. Hesap, yalnızca o tarayıcıda duran
+bir addır; ölçümler de orada saklanır. Sesli komutta tarayıcı, sesi metne çevirmek için kendi
+üreticisinin (Google, Apple) sunucusuna gönderebilir. Uygulama bir kez açıldıktan sonra
+internetsiz çalışır; internetsizken sesli komut yerine dokunuş kullanılır.
 
 ## 5. Test
 

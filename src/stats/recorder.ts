@@ -1,4 +1,4 @@
-import type { StatEvent, StatLevel, StatPhase, StatType } from './summary';
+import type { StatEvent, StatType } from './summary';
 
 // Denek kaydı (deney için). Yalnızca `?denek=KOD` ile açılan cihazda tutulur; kod bir kez verilince
 // saklanır, `?denek=` (boş) ile kayıt durur. Olaylar bu cihazın tarayıcı deposunda kalır, hiçbir
@@ -9,12 +9,7 @@ const PARTICIPANT_KEY = 'denek-kodu';
 const MAX_CODE = 32;
 
 /** Olayla birlikte yazılan ayrıntılar. */
-export interface StatDetail {
-  lesson?: number;
-  level?: StatLevel;
-  move?: string;
-  phase?: StatPhase;
-}
+export type StatDetail = Partial<Omit<StatEvent, 'time' | 'participant' | 'session' | 'mode' | 'cube' | 'type'>>;
 
 export type StatLogger = (type: StatType, detail?: StatDetail) => void;
 
@@ -23,6 +18,16 @@ function storageOf(storage: Storage | undefined): Storage | undefined {
     return storage ?? globalThis.localStorage;
   } catch {
     return undefined;
+  }
+}
+
+/** Kaydın sahibini seçer (hesaba giriş); undefined kaydı durdurur. */
+export function setParticipant(name: string | undefined, storage?: Storage): void {
+  try {
+    if (name) storageOf(storage)?.setItem(PARTICIPANT_KEY, name);
+    else storageOf(storage)?.removeItem(PARTICIPANT_KEY);
+  } catch {
+    // Saklanamazsa öteki kipler kayıt tutmaz; asistan kendi kaydını yine tutar.
   }
 }
 
@@ -67,7 +72,7 @@ export function clearEvents(storage?: Storage): void {
   }
 }
 
-function newSession(): string {
+export function newSession(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
@@ -78,6 +83,8 @@ export interface LoggerOptions {
   storage?: Storage;
   now?: () => number;
   session?: string;
+  /** Kaydın sahibi; verilmezse bu cihazda seçili denek kodu. */
+  participant?: string;
 }
 
 /**
@@ -85,7 +92,7 @@ export interface LoggerOptions {
  * Yazma hata verirse (depo dolu, gizli sekme) olay atlanır; uygulama çalışmaya devam eder.
  */
 export function createLogger(options: LoggerOptions): StatLogger | undefined {
-  const participant = currentParticipant(options.storage);
+  const participant = options.participant ?? currentParticipant(options.storage);
   if (!participant) return undefined;
   const session = options.session ?? newSession();
   const now = options.now ?? Date.now;

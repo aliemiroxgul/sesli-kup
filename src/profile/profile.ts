@@ -1,3 +1,5 @@
+import type { CellTexture } from '../vision/texture';
+
 /** Görüntü işleme ayarları. Küpe ve ışığa göre değişir; koda gömülmez, profilde durur. */
 export interface VisionSettings {
   /** Kenar aramadan önceki bulanıklaştırma yarıçapı (piksel). Kabartmalı küpte artırılır. */
@@ -38,6 +40,8 @@ export interface ColorName {
    * renkle değil dokuyla adlandırılır (taslak 7.8); kullanıcı parmağıyla bulur.
    */
   texture?: string;
+  /** Dokunun kameradaki ölçümü (`measureTexture`); yüzey tanımada renkle birlikte kullanılır. */
+  relief?: CellTexture;
 }
 
 /** Bir küpe özgü her şey (taslak bölüm 7.8). Uygulamanın geri kalanı hangi küple çalıştığını bilmez. */

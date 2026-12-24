@@ -8,6 +8,8 @@ const cubejsContext = { context: 'globalThis' };
 export default defineConfig({
   base: './',
   optimizeDeps: { include: ['cubejs'], rolldownOptions: cubejsContext },
+  // /analiz ayrı bir sayfadır; ana ekranın kodunu yüklemez.
+  build: { rolldownOptions: { input: { main: 'index.html', analiz: 'analiz/index.html' } } },
   worker: { format: 'es', rolldownOptions: cubejsContext },
   test: {
     environment: 'node',

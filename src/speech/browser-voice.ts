@@ -1,4 +1,4 @@
-import { Speaker } from './speaker';
+import { RATE_VALUE, Speaker, type SpeechRate } from './speaker';
 import { Voice, type Clip } from './voice';
 import type { WorkerRequest, WorkerResponse } from './ahenk.worker';
 
@@ -7,7 +7,7 @@ import type { WorkerRequest, WorkerResponse } from './ahenk.worker';
  * ve yedek olarak cihazın konuşma motoru. Model ilk açılışta indirilir (yaklaşık 17 MB);
  * inene dek pakette olmayan cümleler cihazın sesiyle söylenir.
  */
-export function createBrowserVoice(): Voice {
+export function createBrowserVoice(rate: () => SpeechRate = () => 'normal'): Voice {
   const fallback = new Speaker(window.speechSynthesis, (text) => new SpeechSynthesisUtterance(text));
   let context: AudioContext | undefined;
   const audio = () => (context ??= new AudioContext());
@@ -78,6 +78,7 @@ export function createBrowserVoice(): Voice {
       return new Promise((resolve) => {
         const node = ctx.createBufferSource();
         node.buffer = clip as AudioBuffer;
+        node.playbackRate.value = RATE_VALUE[rate()];
         node.connect(ctx.destination);
         node.onended = () => resolve();
         source = node;
@@ -94,7 +95,10 @@ export function createBrowserVoice(): Voice {
     },
     pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     fallback: {
-      say: (text) => fallback.say(text),
+      say: (text) => {
+        fallback.rate = rate();
+        return fallback.say(text);
+      },
       cancel: () => fallback.cancel(),
       unlock: () => {
         // Tarayıcılar sesi ancak bir dokunuş içinde açar.

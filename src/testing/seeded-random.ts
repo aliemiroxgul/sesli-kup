@@ -1,4 +1,4 @@
-/** Tekrarlanabilir sözde rastgele sayı üreteci (mulberry32). Yalnızca testlerde kullanılır. */
+/** Tekrarlanabilir sözde rastgele sayı üreteci (mulberry32). Testlerde ve demo verisinde kullanılır. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

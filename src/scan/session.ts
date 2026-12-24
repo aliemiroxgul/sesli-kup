@@ -1,6 +1,7 @@
 import type { Rgb } from '../cube/colors';
-import { trScan } from '../guide/phrases.tr';
+import { trScan, type ScanPhrases } from '../guide/phrases.tr';
 import type { FaceReading } from '../vision/read-face';
+import { mergeTextures, type CellTexture } from '../vision/texture';
 import { alignmentHint, closeness, type AlignmentOptions, type Hint } from './alignment';
 import { facesMatch, FaceStabilizer, type StabilizerOptions } from './stabilizer';
 
@@ -26,6 +27,10 @@ export interface ScanOptions {
    * Talimatla tek cümlede söylenir; ayrı söylenirse yeni cümle öncekini keser.
    */
   announce?(face: readonly Rgb[]): string;
+  /** Söylenen cümleler; verilmezse dokunuşla yönetilen kiplerin cümleleri. */
+  phrases?: ScanPhrases;
+  /** Bir yönlendirme söylendiğinde haber verir (kullanım kaydı). */
+  guided?(guidance: string, faceNumber: number): void;
 }
 
 export type ScanEvent = 'none' | 'captured' | 'complete';
@@ -37,6 +42,9 @@ type Guidance = Exclude<Hint, 'ok'> | 'duplicate';
 export class ScanSession {
   /** Okunan yüzler, tarama sırasıyla; her biri dokuz renk örneği. */
   readonly faces: Rgb[][] = [];
+  /** Okunan yüzlerin dokusu, `faces` ile aynı sırada; ölçülemeyen yüzde undefined. */
+  readonly textures: (CellTexture[] | undefined)[] = [];
+  private recentTextures: CellTexture[][] = [];
   private readonly stabilizer: FaceStabilizer;
   private readonly quietMs: number;
   private readonly repeatMs: number;
@@ -55,6 +63,10 @@ export class ScanSession {
     this.repeatMs = options.repeatMs ?? 5000;
   }
 
+  private get phrases(): ScanPhrases {
+    return this.options.phrases ?? trScan;
+  }
+
   get complete(): boolean {
     return this.faces.length >= FACE_COUNT;
   }
@@ -66,7 +78,7 @@ export class ScanSession {
 
   /** Beklenen yüz için söylenen cümle. */
   prompt(): string {
-    return trScan.faces[this.faceNumber - 1] ?? '';
+    return this.phrases.faces[this.faceNumber - 1] ?? '';
   }
 
   start(intro = ''): Promise<void> {
@@ -78,7 +90,7 @@ export class ScanSession {
   }
 
   whereAmI(): Promise<void> {
-    return this.speak(`${trScan.waiting(this.faceNumber)} ${this.prompt()}`);
+    return this.speak(`${this.phrases.waiting(this.faceNumber)} ${this.prompt()}`);
   }
 
   /** Kameradan gelen her okuma buraya verilir. */
@@ -89,26 +101,35 @@ export class ScanSession {
 
     if (!reading || hint !== 'ok') {
       this.stabilizer.reset();
+      this.recentTextures = [];
       if (hint !== 'ok') this.guide(hint);
       return 'none';
     }
 
+    if (reading.textures) this.recentTextures = [...this.recentTextures.slice(-4), reading.textures];
     const samples = this.stabilizer.push(reading.samples, this.deps.now());
     if (!samples) return 'none';
-    if (this.faces.some((face) => facesMatch(face, samples))) {
+    const textures = mergeTextures(this.recentTextures);
+    const seen = (face: Rgb[], index: number) => {
+      const known = this.textures[index];
+      return facesMatch(face, samples, undefined, known && textures ? { a: known, b: textures } : undefined);
+    };
+    if (this.faces.some(seen)) {
       this.guide('duplicate');
       return 'none';
     }
 
     this.faces.push(samples);
+    this.textures.push(textures);
+    this.recentTextures = [];
     this.deps.ding();
     this.lastGuidance = undefined;
     if (this.complete) {
       this.deps.tone(null);
       return 'complete';
     }
-    const lead = this.options.announce?.(samples);
-    void this.speak(lead ? `${lead} ${this.prompt()}` : this.prompt());
+    const lead = [this.phrases.saved?.(this.faces.length), this.options.announce?.(samples)].filter(Boolean).join(' ');
+    void this.start(lead);
     return 'captured';
   }
 
@@ -117,17 +138,18 @@ export class ScanSession {
     const now = this.deps.now();
     if (this.speaking || now - this.quietSince < this.quietMs) return;
     if (guidance === this.lastGuidance && now - this.lastGuidanceAt < this.repeatMs) return;
+    this.options.guided?.(guidance, this.faceNumber);
     const repeated = guidance === this.lastGuidance;
     this.lastGuidance = guidance;
     this.lastGuidanceAt = now;
     // Okunmuş yüz yeniden gösterildiyse ne yapılacağını da söyle.
     let text: string;
     if (guidance === 'duplicate') {
-      text = `${trScan.hints.duplicate} ${this.prompt()}`;
+      text = `${this.phrases.hints.duplicate} ${this.prompt()}`;
     } else {
       // Aynı yön üst üste geldiyse cümleyi artır: "Biraz sola." → "Biraz daha sola."
-      const again = (trScan.hintsMore as Partial<Record<string, string>>)[guidance];
-      text = (repeated && again) ? again : trScan.hints[guidance];
+      const again = (this.phrases.hintsMore as Partial<Record<string, string>>)[guidance];
+      text = (repeated && again) ? again : this.phrases.hints[guidance];
     }
     void this.speak(text);
   }

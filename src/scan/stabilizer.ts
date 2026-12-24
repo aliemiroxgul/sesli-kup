@@ -1,5 +1,6 @@
 import { averageRgb, rgbDistance, type Rgb } from '../cube/colors';
 import { rotateGrid } from '../cube/rotate';
+import { textureDistance, type CellTexture } from '../vision/texture';
 
 export interface StabilizerOptions {
   /** Yüz bu süre boyunca aynı okunursa kaydedilir (milisaniye). */
@@ -14,9 +15,28 @@ function averageDistance(a: readonly Rgb[], b: readonly Rgb[]): number {
   return sum / Math.max(a.length, 1);
 }
 
-/** İki okuma aynı yüzün mü? Yüz dönük gösterilmiş olabilir; dört yön de denenir. */
-export function facesMatch(a: readonly Rgb[], b: readonly Rgb[], tolerance = 12): boolean {
-  return [0, 1, 2, 3].some((turns) => averageDistance(a, rotateGrid(b, turns)) < tolerance);
+function averageTextureDistance(a: readonly CellTexture[], b: readonly CellTexture[]): number {
+  return a.reduce((sum, texture, cell) => sum + textureDistance(texture, b[cell] ?? texture), 0) / Math.max(a.length, 1);
+}
+
+/** Aynı renkte ama farklı dokuda iki yüz (beyaz plastik, beyaz keçe) bu farkla ayrılır. */
+const SAME_TEXTURE = 7;
+
+/**
+ * İki okuma aynı yüzün mü? Yüz dönük gösterilmiş olabilir; dört yön de denenir.
+ * Dokular verilirse renk aynı olsa bile dokusu farklı yüz başka yüz sayılır.
+ */
+export function facesMatch(
+  a: readonly Rgb[],
+  b: readonly Rgb[],
+  tolerance = 12,
+  textures?: { a: readonly CellTexture[]; b: readonly CellTexture[] },
+): boolean {
+  return [0, 1, 2, 3].some(
+    (turns) =>
+      averageDistance(a, rotateGrid(b, turns)) < tolerance &&
+      (!textures || averageTextureDistance(textures.a, rotateGrid(textures.b, turns)) < SAME_TEXTURE),
+  );
 }
 
 /** Art arda gelen okumalar yeterince uzun süre aynıysa yüzü kaydeder (taslak bölüm 6.3). */

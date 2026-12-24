@@ -2,8 +2,9 @@ import type { Rgb } from '../cube/colors';
 import type { Facelets } from '../cube/facelets';
 import { applyMove, type Move } from '../cube/moves';
 import { FaceStabilizer } from '../scan/stabilizer';
-import { cameraView, judgeMove, viewCost, type Palette } from '../scan/verify';
+import { cameraView, judgeMove, viewCost, type Palette, type TexturePalette, type TextureView } from '../scan/verify';
 import type { FaceReading } from '../vision/read-face';
+import { mergeTextures, type CellTexture } from '../vision/texture';
 
 // Kameranın gördüğü yüz bu kadar yakınsa beklenen yüz sayılır.
 export const MATCH_COST = 20;
@@ -31,12 +32,16 @@ export function blindMove(cube: Facelets, move: Move): boolean {
 export class MoveWatcher {
   private readonly stabilizer = new FaceStabilizer();
   private strikes = 0;
+  private textures: CellTexture[][] = [];
+  /** Altı yüzeyin dokusu; verilirse hamle denetimi renkle birlikte dokuya da bakar. */
+  texturePalette: TexturePalette | undefined;
 
   constructor(private readonly now: () => number) {}
 
   /** Yarım kalan okumayı unutur; açıklanamayan yüz sayısı korunur. */
   clear(): void {
     this.stabilizer.reset();
+    this.textures = [];
   }
 
   /** Açıklanamayan yüz sayısını sıfırlar. */
@@ -56,17 +61,23 @@ export class MoveWatcher {
       this.clear();
       return null;
     }
+    if (reading.textures) this.textures = [...this.textures.slice(-4), reading.textures];
     return this.stabilizer.push(reading.samples, this.now());
+  }
+
+  private textureView(): TextureView | undefined {
+    const cells = mergeTextures(this.textures);
+    return cells && this.texturePalette ? { cells, palette: this.texturePalette } : undefined;
   }
 
   /** Kamera, küp bu durumdayken beklenen yüzü mü görüyor? */
   sees(samples: readonly Rgb[], cube: Facelets, palette: Palette): boolean {
-    return viewCost(samples, cameraView(cube), palette) <= MATCH_COST;
+    return viewCost(samples, cameraView(cube), palette, this.textureView()) <= MATCH_COST;
   }
 
   /** Kararlı yüze bakarak beklenen hamlenin yapılıp yapılmadığına karar verir. */
   judge(samples: readonly Rgb[], cube: Facelets, expected: Move, palette: Palette): MoveEvent {
-    const verdict = judgeMove(cube, expected, samples, palette, MATCH_COST);
+    const verdict = judgeMove(cube, expected, samples, palette, MATCH_COST, this.textureView());
     if (verdict.kind === 'waiting') {
       this.strikes = 0;
       return { kind: 'none' };

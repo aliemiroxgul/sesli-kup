@@ -1,0 +1,165 @@
+/* Ana ekran: tek dokunma alanı. Az gören kullanıcı için siyah zemin, çok iri yazı, tek vurgu rengi. */
+@import '../app/fonts.css';
+
+:root {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --signal: #ffd60a;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+  color: var(--ink);
+  font-family: -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.assistant { position: relative; height: 100dvh; }
+
+#surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#surface:focus-visible { outline: 6px solid var(--signal); outline-offset: -10px; }
+
+/* Kamera yalnızca eşlikçi içindir; yazının önüne geçmesin. */
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+[data-state='calibrate'] #view, [data-state='solve'] #view { opacity: 0.4; }
+
+.center {
+  position: absolute;
+  inset: 12dvh 16px 34dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.pulse {
+  width: min(28vw, 18dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 10px solid var(--ink);
+}
+[data-activity='listening'] .pulse { border-color: var(--signal); animation: listen 1.6s ease-in-out infinite; }
+[data-activity='speaking'] .pulse { background: var(--ink); }
+[data-paused='true'] .pulse { border-style: dotted; animation: none; }
+/* Giriş formu açıkken ortadaki simge onun altında kalır. */
+.assistant:has(.login:not([hidden])) .center { visibility: hidden; }
+@keyframes listen { 50% { transform: scale(1.12); } }
+
+#heading {
+  font-size: clamp(3rem, 15vw, 7rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 12px #000, 0 0 24px #000;
+}
+#activity { min-height: 1.4em; font-size: 1.5rem; font-weight: 600; color: var(--signal); text-shadow: 0 0 8px #000; }
+
+#caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 34dvh;
+  margin: 0;
+  padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: #000;
+  font-size: clamp(1.35rem, 5.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  /* Dokunuşlar alttaki büyük alana geçer. */
+  pointer-events: none;
+}
+
+.report-link {
+  position: absolute;
+  z-index: 2;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #000;
+  color: #c9c9c9;
+  font-size: 0.85rem;
+}
+.report-link:focus-visible { outline: 4px solid var(--signal); }
+
+.login {
+  position: absolute;
+  z-index: 3;
+  inset: auto 16px 36dvh;
+  max-width: 560px;
+  max-height: 52dvh;
+  margin: 0 auto;
+  padding: 20px;
+  overflow: auto;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #000;
+  font-size: 1.3rem;
+}
+.login[hidden] { display: none; }
+.login label { display: block; margin-bottom: 8px; font-weight: 700; }
+.login input, .login button {
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 10px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #000;
+  color: var(--ink);
+  font: inherit;
+}
+.login button[type='submit'] { border-color: var(--signal); background: var(--signal); color: #000; font-weight: 800; }
+.login :focus-visible { outline: 4px solid var(--signal); outline-offset: 2px; }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .center { inset: 8px 16px 40dvh; gap: 6px; }
+  .pulse { width: 12dvh; border-width: 6px; }
+  #heading { font-size: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none !important; } }

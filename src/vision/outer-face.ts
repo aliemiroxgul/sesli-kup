@@ -329,10 +329,29 @@ export function findOuterFace(frame: Frame, settings: VisionSettings): Lattice |
   const fineShort = Math.min(fine.width, fine.height);
   const fineMin = minRatio * fineShort;
   const fineMax = maxRatio * fineShort;
-  let cx = ((best.cx + 0.5) * coarseScale) / fineScale - 0.5;
-  let cy = ((best.cy + 0.5) * coarseScale) / fineScale - 0.5;
-  let side = (best.side * coarseScale) / fineScale;
-  let degrees = best.degrees;
+  const start = {
+    cx: ((best.cx + 0.5) * coarseScale) / fineScale - 0.5,
+    cy: ((best.cy + 0.5) * coarseScale) / fineScale - 0.5,
+    side: (best.side * coarseScale) / fineScale,
+    degrees: best.degrees,
+  };
+  const found = settleOnWholeFace(fine, climb(fine, start, fineMin, fineMax), fineMin, fineMax);
+  if (found.score < MIN_FINE_SCORE || found.minSide < MIN_FINE_SIDE) return null;
+  return toLattice(found, fineScale, 0);
+}
+
+interface FaceSquare {
+  cx: number;
+  cy: number;
+  side: number;
+  degrees: number;
+}
+
+type ScoredSquare = FaceSquare & OrientedScore;
+
+/** Kareyi, dört kenarındaki renk geçişi en güçlü olana dek küçük adımlarla oynatır. */
+function climb(fine: SmallImage, start: FaceSquare, fineMin: number, fineMax: number): ScoredSquare {
+  let { cx, cy, side, degrees } = start;
   let current = scoreOriented(fine, cx, cy, side, degrees);
 
   const steps: readonly (readonly [number, number, number])[] = [
@@ -372,8 +391,74 @@ export function findOuterFace(frame: Frame, settings: VisionSettings): Lattice |
     }
   }
 
-  if (current.score < MIN_FINE_SCORE || current.minSide < MIN_FINE_SIDE) return null;
+  return { cx, cy, side, degrees, ...current };
+}
 
+// Büyük aday, bulunan kareden biraz zayıf olabilir: zımpara gibi koyu yüzeyler zemine karışır.
+const LARGER_FACE_SCORE = 0.8;
+const LARGER_FACE_SIDE = 0.3;
+
+/**
+ * Karışık küpte yüzün içindeki 2×2'lik bölüm ya da bir sıra kaymış kare de dört güçlü kenar
+ * verebilir. Bulunan kareyi içine alan büyük kareler ve bir sıra kaymış eşleri de sınanır.
+ * Yüzün dışına taşan adayın bir kenarı zeminde kalır ve elenir.
+ */
+function settleOnWholeFace(fine: SmallImage, found: ScoredSquare, fineMin: number, fineMax: number): ScoredSquare {
+  const rad = (found.degrees * Math.PI) / 180;
+  const shifted = (right: number, down: number, side: number): FaceSquare => ({
+    cx: found.cx + right * Math.cos(rad) - down * Math.sin(rad),
+    cy: found.cy + right * Math.sin(rad) + down * Math.cos(rad),
+    side,
+    degrees: found.degrees,
+  });
+
+  let best = found;
+  for (const cells of [1, 2]) {
+    // Bulunan kare aslında `cells`×`cells` hücreyse yüzün tamamı bu boydadır.
+    const cell = found.side / cells;
+    const side = cell * 3;
+    if (side > fineMax) continue;
+    const reach = (3 - cells) / 2;
+    for (let down = -reach; down <= reach; down++) {
+      for (let right = -reach; right <= reach; right++) {
+        const candidate = climb(fine, shifted(right * cell, down * cell, side), fineMin, fineMax);
+        if (candidate.side < found.side * 1.25 || candidate.minSide < LARGER_FACE_SIDE) continue;
+        if (candidate.score < LARGER_FACE_SCORE * found.score) continue;
+        if (best === found || candidate.score > best.score) best = candidate;
+      }
+    }
+  }
+  if (best !== found) return best;
+
+  const cell = found.side / 3;
+  for (let down = -1; down <= 1; down++) {
+    for (let right = -1; right <= 1; right++) {
+      const candidate = { ...shifted(right * cell, down * cell, found.side) };
+      const score = scoreOriented(fine, candidate.cx, candidate.cy, candidate.side, candidate.degrees);
+      if (score.minSide > best.minSide + 0.1 && score.score > best.score) best = { ...candidate, ...score };
+    }
+  }
+  return best;
+}
+
+/** Karelerden kurulan ızgaranın gerçekten yüzün tamamına oturduğunu dış kenarlardan denetler. */
+export function checkWholeFace(frame: Frame, settings: VisionSettings, lattice: Lattice): Lattice {
+  const { image: fine, scale } = downsample(frame, FINE_SHORT);
+  const short = Math.min(fine.width, fine.height);
+  const square: FaceSquare = {
+    cx: (lattice.origin.x + lattice.u.x + lattice.v.x) / scale - 0.5,
+    cy: (lattice.origin.y + lattice.u.y + lattice.v.y) / scale - 0.5,
+    side: (3 * Math.hypot(lattice.u.x, lattice.u.y)) / scale,
+    degrees: (Math.atan2(lattice.u.y, lattice.u.x) * 180) / Math.PI,
+  };
+  const found = { ...square, ...scoreOriented(fine, square.cx, square.cy, square.side, square.degrees) };
+  const minRatio = Math.max(MIN_FACE_RATIO, settings.minSide * 3);
+  const maxRatio = Math.min(MAX_FACE_RATIO, settings.maxSide * 3);
+  const whole = settleOnWholeFace(fine, found, minRatio * short, maxRatio * short);
+  return whole === found ? lattice : toLattice(whole, scale, lattice.matched);
+}
+
+function toLattice({ cx, cy, side, degrees }: FaceSquare, fineScale: number, matched: number): Lattice {
   const fullCx = (cx + 0.5) * fineScale;
   const fullCy = (cy + 0.5) * fineScale;
   const fullSide = side * fineScale;
@@ -382,5 +467,5 @@ export function findOuterFace(frame: Frame, settings: VisionSettings): Lattice |
   const u = { x: step * Math.cos(rad), y: step * Math.sin(rad) };
   const v = { x: -u.y, y: u.x };
   const origin = { x: fullCx - u.x - v.x, y: fullCy - u.y - v.y };
-  return { origin, u, v, matched: 0 };
+  return { origin, u, v, matched };
 }

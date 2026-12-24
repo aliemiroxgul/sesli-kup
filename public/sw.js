@@ -44,16 +44,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Sayfanın kendisi: önce ağ, olmazsa önbellek.
+  // Sayfanın kendisi: önce ağ, olmazsa önbellek. Rapor sayfası kendi adıyla saklanır; yoksa
+  // çevrimdışı açılışta ana ekranın yerine geçerdi.
   if (request.mode === 'navigate') {
+    const page = /\/analiz\/(index\.html)?$/.test(new URL(request.url).pathname) ? './analiz/' : './';
     event.respondWith(
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          if (response.ok) void caches.open(CACHE).then((cache) => cache.put('./', copy));
+          if (response.ok) void caches.open(CACHE).then((cache) => cache.put(page, copy));
           return response;
         })
-        .catch(() => caches.match('./', { cacheName: CACHE })),
+        .catch(async () => (await caches.match(page, { cacheName: CACHE })) ?? Response.error()),
     );
     return;
   }

@@ -13,10 +13,8 @@ import { runLearn } from './run-learn';
 import { runSolve } from './run-solve';
 import { selectProfile } from '../profile/select';
 import { rememberParticipant } from '../stats/recorder';
-import './style.css';
-import './shell.css';
 
-// Adres kipleri: (yok) ana menü · ?coz kamerayla çöz · ?demo kamerasız demo · ?deney deney sayfası
+// Adres kipleri: (yok) sesli ana ekran · /analiz jüri ve eğitmen paneli · ?menu bütün kiplerin menüsü · ?coz kamerayla çöz · ?demo kamerasız demo · ?deney deney sayfası
 // ?denek=KOD deney kaydını bu kodla açar (boş kod kapatır) · ?istatistik denek kaydı özeti ve dışa aktarım
 // ?ogren öğren modu · ?dokulu dokulu küp profili · ?yapay kamera yerine yapay küp (kamerasız ve küpsüz deneme için; ?deney ile birlikte de olur)
 // Çevrimdışı çalışma: derlenmiş sürümde service worker uygulamayı önbelleğe alır.
@@ -30,10 +28,20 @@ const settings = readSettings();
 applySettings(settings);
 if (params.has('istatistik')) void import('./run-stats').then(({ runStats }) => runStats());
 const mode: AppMode | undefined = params.has('sanal') ? 'sanal' : params.has('demo') ? 'demo' : params.has('deney') ? 'deney' : params.has('ogren') ? 'ogren' : params.has('coz') ? 'coz' : undefined;
-if (!params.has('istatistik')) {
-  createShell(params, settings, mode);
-  // The menu does not initialize the voice model, solver or camera.
-  if (mode) startSession(mode);
+// Analiz paneli ayrı sayfadır (analiz/index.html). Tek sayfaya yönlendiren sunucular ve
+// `#/analiz` biçimindeki adresler buraya düşer.
+const analysis = /\/analiz$/.test(window.location.pathname) || params.has('analiz') || /^#\/?analiz$/.test(window.location.hash);
+if (analysis) window.location.replace('./analiz/');
+else if (!params.has('istatistik') && !params.has('menu') && !mode) {
+  void import('../assistant/run-assistant').then(({ runAssistant }) => runAssistant(params));
+} else {
+  // Eski kiplerin biçemi yalnızca onlarda yüklenir; ana ekranın kendi biçemi vardır.
+  void Promise.all([import('./style.css'), import('./shell.css')]).then(() => {
+    if (params.has('istatistik')) return;
+    createShell(params, settings, mode);
+    // The menu does not initialize the voice model, solver or camera.
+    if (mode) startSession(mode);
+  });
 }
 
 function startSession(mode: AppMode): void {

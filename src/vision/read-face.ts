@@ -2,13 +2,16 @@ import type { Rgb } from '../cube/colors';
 import type { VisionSettings } from '../profile/profile';
 import type { Frame, Point } from './frame';
 import { fitLattice, type Lattice } from './lattice';
-import { findOuterFace } from './outer-face';
+import { checkWholeFace, findOuterFace } from './outer-face';
 import { findBoundaries, findSquares } from './squares';
+import { measureTexture, type CellTexture } from './texture';
 
 /** Kameranın gördüğü yüz: dokuz renk örneği ve hizalama ölçümleri. */
 export interface FaceReading {
   /** Dokuz karenin rengi; kameranın gördüğü gibi, satır satır. */
   samples: Rgb[];
+  /** Aynı dokuz karenin dokusu; ölçülemediyse yoktur. */
+  textures?: CellTexture[];
   /** Yüzün ortası; görüntünün enine ve boyuna oran (0–1). */
   center: Point;
   /** Yüzün kenarı; görüntünün kısa kenarına oran. */
@@ -37,9 +40,12 @@ function median(values: number[]): number {
 export function readFace(frame: Frame, settings: VisionSettings): FaceReading | null {
   const mask = findBoundaries(frame, settings);
   const boundaries = { mask, width: frame.width, height: frame.height };
-  const lattice =
-    fitLattice(findSquares(frame, settings, mask), boundaries, settings.minSquares) ??
-    (settings.outerFaceFallback ? findOuterFace(frame, settings) : null);
+  const fitted = fitLattice(findSquares(frame, settings, mask), boundaries, settings.minSquares);
+  const lattice = !settings.outerFaceFallback
+    ? fitted
+    : fitted
+      ? checkWholeFace(frame, settings, fitted)
+      : findOuterFace(frame, settings);
   return lattice ? sampleFace(frame, settings, lattice) : null;
 }
 
@@ -56,6 +62,7 @@ export function sampleFace(
   const reach = Math.max(1, Math.round((settings.sampleFraction * step) / 2));
   const hole = Math.min(reach, (settings.sampleHole * step) / 2);
   const samples: Rgb[] = [];
+  const textures: CellTexture[] = [];
   let glare = 0;
 
   for (let row = 0; row < 3; row++) {
@@ -65,6 +72,8 @@ export function sampleFace(
       if (centerX - reach < 0 || centerY - reach < 0 || centerX + reach >= width || centerY + reach >= height) {
         return null;
       }
+      const texture = measureTexture(frame, { x: centerX, y: centerY }, u, v);
+      if (texture) textures.push(texture);
       const reds: number[] = [];
       const greens: number[] = [];
       const blues: number[] = [];
@@ -94,6 +103,7 @@ export function sampleFace(
     samples.reduce((sum, [red, green, blue]) => sum + 0.299 * red + 0.587 * green + 0.114 * blue, 0) / samples.length;
   return {
     samples,
+    ...(textures.length === 9 ? { textures } : {}),
     center: { x: (origin.x + u.x + v.x) / width, y: (origin.y + u.y + v.y) / height },
     size: (1.5 * (Math.hypot(u.x, u.y) + Math.hypot(v.x, v.y))) / Math.min(width, height),
     angle: (Math.atan2(u.y, u.x) * 180) / Math.PI,

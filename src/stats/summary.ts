@@ -23,20 +23,52 @@ export type StatType =
   | 'level-up'
   | 'bridge-start'
   | 'solve-start'
-  | 'solve-complete';
+  | 'solve-complete'
+  // Sesli asistanın kaydettikleri
+  | 'session-start'
+  | 'session-end'
+  | 'command'
+  | 'pause'
+  | 'resume'
+  | 'scan-face'
+  | 'scan-hint'
+  | 'recognized'
+  | 'calibration-start'
+  | 'calibration-face'
+  | 'calibration-done';
+
+/** Bir yüzeyin kaç karesinin doğru tanındığı. */
+export interface SurfaceScore {
+  name: string;
+  ok: number;
+  total: number;
+}
 
 /** Kaydedilen tek olay. `time` Date.now() değeridir. */
 export interface StatEvent {
   time: number;
   participant: string;
   session: string;
-  mode: 'learn' | 'solve';
+  mode: 'learn' | 'solve' | 'assistant';
   cube: string;
   type: StatType;
   lesson?: number;
   level?: StatLevel;
   move?: string;
   phase?: StatPhase;
+  /** Taranan ya da tanıtılan yüzeyin sırası (1–6). */
+  step?: number;
+  /** Adımın süresi (milisaniye). */
+  ms?: number;
+  /** Hizalama yönlendirmesi: "closer", "dark"… */
+  hint?: string;
+  /** Sesli komutun adı ve nasıl verildiği. */
+  command?: string;
+  input?: 'voice' | 'touch';
+  /** Doğru tanınan ve toplam kare sayısı. */
+  ok?: number;
+  total?: number;
+  surfaces?: SurfaceScore[];
 }
 
 export type Verdict = 'öğrendi' | 'kısmen' | 'zorlandı' | 'bitiremedi';

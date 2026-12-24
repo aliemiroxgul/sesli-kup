@@ -28,7 +28,7 @@ const logo = `<span class="brand-mark" aria-hidden="true">${'<i></i>'.repeat(9)}
 
 export function createShell(params: URLSearchParams, settings: AppSettings, session?: AppMode): void {
   const link = (mode: AppMode) => modeHref(mode, params);
-  const persistent = new URLSearchParams();
+  const persistent = new URLSearchParams({ menu: '' });
   if (params.has('yapay')) persistent.set('yapay', '');
   if (params.has('dokulu')) persistent.set('dokulu', '');
   const menuLink = (hash: string) => session ? `?${persistent.toString()}${hash}` : hash;
@@ -129,7 +129,7 @@ function settingsMarkup(settings: AppSettings): string {
     <form id="settings-form"><section class="setting-group"><h2>Sesli rehber</h2>${toggle('speech', 'Sesli anlatım', 'Yönlendirmeleri Türkçe sesle dinle. Kapalıyken ekrandaki yazıyla devam edersin.')}<p class="setting-note">Kamera hizalama ve onay tonları açık kalır.</p></section>
     <section class="setting-group"><h2>Küpün</h2><fieldset class="profile-field"><legend>Küp tipi</legend><label class="profile-option"><input type="radio" name="profile" value="standard" ${settings.profile === 'standard' ? 'checked' : ''}><span>${icon('cube')}<strong>Standart küp</strong><span>Altı renkli, klasik 3 × 3 küp</span></span></label><label class="profile-option"><input type="radio" name="profile" value="textured" ${settings.profile === 'textured' ? 'checked' : ''}><span>${icon('hand')}<strong>Dokulu küp</strong><span>Yüzleri dokunarak ayırt edilen küp</span></span></label></fieldset></section>
     <section class="setting-group"><h2>Görünüm ve erişilebilirlik</h2>${toggle('largeText', 'Büyük yazılar', 'Metinleri ve yönlendirmeleri daha rahat oku.')}${toggle('reducedMotion', 'Hareketi azalt', 'Dekoratif animasyonları ve geçişleri kapat.')}</section></form>
-    <div class="save-status" role="status" aria-live="polite">${icon('check')}<span id="settings-status">Değişikliklerin bu cihazda otomatik kaydedilir.</span></div><p class="settings-privacy">Hesap gerekmez. Ayarların ve ders ilerlemen bu tarayıcıda saklanır.</p>
+    <div class="save-status" role="status" aria-live="polite">${icon('check')}<span id="settings-status">Değişikliklerin bu cihazda otomatik kaydedilir.</span></div><p class="settings-privacy">Ayarların, ders ilerlemen ve ana ekrandaki hesaplar yalnızca bu tarayıcıda saklanır.</p>
   </div>`;
 }
 

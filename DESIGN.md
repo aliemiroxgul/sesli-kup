@@ -10,6 +10,11 @@ Extension of the incumbent warm dark system, approved 2026-11-15. Primary use is
 - Sessions preserve the original gesture target and cube net, add labeled buttons and navigation. Muted sessions retain sequential instructions in a visible live transcript.
 - Honor both system reduced-motion preference and the saved in-app override. Large-text mode increases instructional and settings text.
 
+## Voice home and analytics
+
+- `/`: one full-screen button on pure black, very large white type, #ffd60a as the only accent (listening, focus). The only other control is the "Eğitmen / Jüri Raporu" link. The camera view stays dimmed behind the text; it is for a companion.
+- `/analiz/`: incumbent dark surfaces plus a light theme for print. Blue is the first series, orange the second; every chart has a table. Demo data carries a sticky banner.
+
 ## Virtual cube
 
 `?sanal` extends the existing world with a real 27-cubie CSS 3D model. Ivory top, blue front and orange right match the home artwork. Rounded black plastic faces and inset sticker shading communicate the material without a new asset or rendering dependency. Perspective and orbit are independent of logical face turns. Animate one nine-cubie layer at a time; repaint from the shared facelet state afterward. No idle loops.

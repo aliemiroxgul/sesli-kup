@@ -13,12 +13,20 @@ export class CameraSource implements FrameSource {
   private stream: MediaStream | undefined;
   facesUser = true;
 
+  /** Kamera açık ve görüntü veriyor mu; telefon kilitlenince ya da arama gelince kapanabilir. */
+  get live(): boolean {
+    return this.stream?.getVideoTracks()[0]?.readyState === 'live';
+  }
+
+  /** İstenen kamera: arka (`environment`) ya da ön (`user`). */
+  facing: 'environment' | 'user' = 'environment';
+
   async start(): Promise<void> {
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       // Telefonlarda doğal tarama arka kameradır; `ideal` masum bir tercihtir,
       // arka kamerası olmayan cihazda tek kameraya düşer.
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: WIDTH }, height: { ideal: HEIGHT } },
+      video: { facingMode: { ideal: this.facing }, width: { ideal: WIDTH }, height: { ideal: HEIGHT } },
     });
     // Tarayıcı facingMode bildirmiyorsa öndeki kamera varsayılır (masaüstü web kamerası).
     this.facesUser = this.stream.getVideoTracks()[0]?.getSettings().facingMode !== 'environment';
@@ -86,5 +94,7 @@ export class CameraSource implements FrameSource {
     clearTimeout(this.lockTimer);
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = undefined;
+    // Son kare okunmayı sürdürmesin.
+    this.video.srcObject = null;
   }
 }

@@ -1,13 +1,14 @@
 import type { Move } from '../cube/moves';
 import { moveToPhrase } from './phrase';
+import { tr, type Phrases } from './phrases.tr';
 
 export interface Step {
   move: Move;
   text: string;
 }
 
-export function buildSteps(moves: readonly Move[]): Step[] {
-  return moves.map((move) => ({ move, text: moveToPhrase(move) }));
+export function buildSteps(moves: readonly Move[], phrases: Phrases = tr): Step[] {
+  return moves.map((move) => ({ move, text: moveToPhrase(move, phrases) }));
 }
 
 /** Bir hamle dizisinde nerede olduğumuzu tutar. */

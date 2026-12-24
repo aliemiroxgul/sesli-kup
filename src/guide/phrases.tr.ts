@@ -103,7 +103,10 @@ export const trScan = {
   noCamera: 'Kamerayı açamadım. Kamera iznini ver, sonra ekrana dokun.',
 };
 
-export type ScanPhrases = typeof trScan;
+export type ScanPhrases = typeof trScan & {
+  /** Yüz okununca söylenen onay; yoksa yalnızca onay sesi çalar. */
+  saved?: (face: number) => string;
+};
 
 /** Öğren modu cümleleri (Faz 6 tasarımı, bölüm 3–6). */
 export const trLearn = {
@@ -184,3 +187,5 @@ export const trTouch = {
   pieceTypes:
     'Orta kareler tek dokuludur ve yer değiştirmez. Kenarlar iki doku taşır. Köşeler üç doku taşır.',
 };
+
+export type TouchPhrases = typeof trTouch;

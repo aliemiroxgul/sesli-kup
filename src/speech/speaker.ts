@@ -1,10 +1,15 @@
 export type SpeechRate = 'slow' | 'normal' | 'fast';
 
-const RATE_VALUE: Record<SpeechRate, number> = { slow: 0.8, normal: 1, fast: 1.2 };
+export const RATE_VALUE: Record<SpeechRate, number> = { slow: 0.8, normal: 1, fast: 1.35 };
 
 /** Tarayıcının konuşma motorunu sarar. Yeni cümle, süren cümleyi keser. */
 export class Speaker {
   rate: SpeechRate = 'normal';
+  /** Süren cümle; Chrome, başvurusu kalmayan cümlenin bitiş olayını yollamıyor. */
+  private current: SpeechSynthesisUtterance | undefined;
+
+  /** Tarayıcı, sayfaya hiç dokunulmadan konuşmaya izin vermedi. */
+  onBlocked: (() => void) | undefined;
 
   constructor(
     private readonly synth: SpeechSynthesis,
@@ -41,8 +46,12 @@ export class Speaker {
       const voice = this.findVoice();
       if (voice) utterance.voice = voice;
       utterance.onend = () => resolve();
-      utterance.onerror = () => resolve();
-      this.synth.speak(utterance);
+      utterance.onerror = (event) => {
+        if (event?.error === 'not-allowed') this.onBlocked?.();
+        resolve();
+      };
+      this.current = utterance;
+      this.synth.speak(this.current);
     });
   }
 }
