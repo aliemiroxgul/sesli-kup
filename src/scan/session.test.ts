@@ -132,6 +132,17 @@ describe('ScanSession', () => {
     expect(said.slice(1)).toEqual([trScan.hints.left, trScan.hints.closer, trScan.hints.closer]);
   });
 
+  it('aynı yön üst üste gelince cümleyi artırır: biraz sola → biraz daha sola', async () => {
+    const { session, said, wait } = setup();
+    await session.start();
+    await wait(2500);
+    session.handle(face(0, { center: { x: 0.2, y: 0.5 } }));
+    await wait(100);
+    await wait(5100);
+    session.handle(face(0, { center: { x: 0.2, y: 0.5 } }));
+    expect(said.slice(1)).toEqual([trScan.hints.left, trScan.hintsMore.left]);
+  });
+
   it('yerinde olmayan yüzü kaydetmez', async () => {
     const { session, show } = setup();
     await session.start();

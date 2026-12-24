@@ -1,12 +1,14 @@
-import { assembleScan } from '../cube/assemble';
-import { classifyStickers } from '../cube/colors';
 import { SOLVED, type Facelets } from '../cube/facelets';
-import { applyMove, type Move } from '../cube/moves';
-import { tr, trScan } from '../guide/phrases.tr';
+import type { StatLogger } from '../stats/recorder';
+import { applyMove, formatMoves, type Move } from '../cube/moves';
+import { tr, trScan, trTouch } from '../guide/phrases.tr';
+import { paletteNamer } from '../guide/pieces';
+import { isTextured, type CubeProfile } from '../profile/profile';
 import { Walkthrough } from '../guide/walkthrough';
+import { recognizeScan } from '../scan/recognize';
 import { ScanSession, type ScanOptions } from '../scan/session';
-import { FaceStabilizer } from '../scan/stabilizer';
-import { buildPalette, cameraView, judgeMove, viewCost, type Palette } from '../scan/verify';
+import { buildPalette, type Palette } from '../scan/verify';
+import { blindMove, MoveWatcher } from './guided-moves';
 import type { FaceReading } from '../vision/read-face';
 
 export type SolvePhase = 'idle' | 'scan' | 'thinking' | 'ready' | 'solve' | 'done';
@@ -19,12 +21,11 @@ export interface SolveDeps {
   now(): number;
   /** Bir yüz okununca haber verir; `faces` o ana kadar okunan yüz sayısıdır. */
   captured?(faces: number): void;
+  /** Eşlikçi görünümü: küpün bilinen durumu her değiştiğinde çağrılır. */
+  show?(cube: Facelets, palette: Palette): void;
+  /** Denek kaydı (deney); yoksa kayıt tutulmaz. */
+  log?: StatLogger;
 }
-
-// Kameranın gördüğü yüz bu kadar yakınsa beklenen yüz sayılır.
-const MATCH_COST = 20;
-// Açıklanamayan yüz art arda bu kadar görülürse küp baştan taranır.
-const MAX_STRIKES = 4;
 
 /**
  * Çöz modu: küpü kamerayla tarar, çözümü hesaplar ve hamle hamle söyler.
@@ -39,27 +40,38 @@ export class SolveApp {
   private scan: ScanSession;
   private walkthrough: Walkthrough | undefined;
   /** Küpün şu anki durumu, kullanıcının tutuşuna göre. */
-  private cube: Facelets = SOLVED;
+  private state: Facelets = SOLVED;
   private palette: Palette | undefined;
-  private readonly watcher = new FaceStabilizer();
-  private strikes = 0;
+
+  private get cube(): Facelets {
+    return this.state;
+  }
+
+  private set cube(cube: Facelets) {
+    this.state = cube;
+    if (this.palette) this.deps.show?.(cube, this.palette);
+  }
+  private readonly watcher: MoveWatcher;
 
   constructor(
     private readonly deps: SolveDeps,
     private readonly options: ScanOptions = {},
+    private readonly profile?: CubeProfile,
   ) {
     this.scan = new ScanSession(deps, options);
+    this.watcher = new MoveWatcher(() => deps.now());
   }
 
   async tap(): Promise<void> {
-    if (this.phase === 'idle' || this.phase === 'done') return this.start(trScan.setup);
+    if (this.phase === 'idle' || this.phase === 'done') return this.startAttempt();
+    if (this.phase === 'scan' || this.phase === 'ready' || this.phase === 'solve') this.deps.log?.('repeat');
     if (this.phase === 'scan') return this.scan.repeat();
-    if (this.phase === 'ready') return this.deps.say(trScan.returnHold);
+    if (this.phase === 'ready') return this.deps.say(this.holdSentence());
     if (this.phase === 'solve') return this.walkthrough?.repeat();
   }
 
   async doubleTap(): Promise<void> {
-    if (this.phase === 'idle' || this.phase === 'done') return this.start(trScan.setup);
+    if (this.phase === 'idle' || this.phase === 'done') return this.startAttempt();
     if (this.phase === 'scan') return this.scan.repeat();
     if (this.phase === 'ready') return this.begin();
     if (this.phase === 'solve') return this.advance();
@@ -68,8 +80,14 @@ export class SolveApp {
   async longPress(): Promise<void> {
     if (this.phase === 'scan') return this.scan.whereAmI();
     if (this.phase === 'thinking') return this.deps.say(tr.wait);
-    if (this.phase === 'ready') return this.deps.say(trScan.returnHold);
-    if (this.phase === 'solve') return this.walkthrough?.whereAmI();
+    if (this.phase === 'ready') return this.deps.say(this.holdSentence());
+    if (this.phase === 'solve') {
+      this.deps.log?.('hint');
+      await this.walkthrough?.whereAmI();
+      const check = this.touchCheck();
+      if (check) await this.deps.say(check);
+      return;
+    }
     await this.deps.say(trScan.welcome);
   }
 
@@ -83,35 +101,38 @@ export class SolveApp {
       return;
     }
     if (this.phase !== 'ready' && this.phase !== 'solve') return;
-    if (!reading) return this.watcher.reset();
-    const samples = this.watcher.push(reading.samples, this.deps.now());
+    const samples = this.watcher.settle(reading);
     if (!samples || !this.palette) return;
 
     if (this.phase === 'ready') {
       // Küp geri yatırılıp beklenen yüz kameraya gelince çözüm kendiliğinden başlar.
-      if (viewCost(samples, cameraView(this.cube), this.palette) <= MATCH_COST) void this.begin();
+      if (this.watcher.sees(samples, this.cube, this.palette)) void this.begin();
       return;
     }
 
     const move = this.walkthrough?.move;
     if (!move) return;
-    const verdict = judgeMove(this.cube, move, samples, this.palette, MATCH_COST);
-    if (verdict.kind === 'waiting') {
-      this.strikes = 0;
-    } else if (verdict.kind === 'done') {
-      void this.advance();
-    } else if (verdict.kind === 'other') {
-      void this.reroute(applyMove(this.cube, verdict.move));
-    } else if (++this.strikes >= MAX_STRIKES) {
+    const event = this.watcher.judge(samples, this.cube, move, this.palette);
+    if (event.kind === 'done') void this.advance();
+    else if (event.kind === 'other') {
+      this.deps.log?.('move-wrong', { move: formatMoves([event.move]) });
+      void this.reroute(applyMove(this.cube, event.move));
+    } else if (event.kind === 'lost') {
+      this.deps.log?.('rescan');
       void this.start(trScan.rescan);
     }
+  }
+
+  /** Yeni çözüm denemesi: denek kaydına yazılır, tarama başlar. */
+  private startAttempt(): Promise<void> {
+    this.deps.log?.('solve-start');
+    return this.start(trScan.setup);
   }
 
   private start(intro: string): Promise<void> {
     this.scan = new ScanSession(this.deps, this.options);
     this.walkthrough = undefined;
     this.watcher.reset();
-    this.strikes = 0;
     this.phase = 'scan';
     return this.scan.start(intro);
   }
@@ -120,19 +141,22 @@ export class SolveApp {
   private async recognize(): Promise<void> {
     this.phase = 'thinking';
     const samples = this.scan.faces.flat();
-    const labels = classifyStickers(samples);
-    const faces = this.scan.faces.map((_, face) => labels.slice(face * 9, face * 9 + 9));
-    const result = assembleScan(faces);
-    if (!result.ok) return this.start(trScan.rescan);
+    const recognized = recognizeScan(this.scan.faces);
+    if (!recognized) {
+      this.deps.log?.('rescan');
+      return this.start(trScan.rescan);
+    }
+    const { labels, result } = recognized;
     this.cube = result.facelets;
     this.palette = buildPalette(samples, labels, result.faces);
+    this.deps.show?.(this.cube, this.palette);
     if (this.cube === SOLVED) {
       this.phase = 'done';
       return this.deps.say(trScan.alreadySolved);
     }
     if (!(await this.plan())) return;
     this.phase = 'ready';
-    await this.deps.say(`${trScan.recognized} ${trScan.returnHold}`);
+    await this.deps.say(`${trScan.recognized} ${this.holdSentence()}`);
   }
 
   /** Şu anki durumdan çözümü hesaplar. Hesaplanamazsa taramayı baştan başlatır ve false döner. */
@@ -147,15 +171,38 @@ export class SolveApp {
     }
   }
 
+  /** Dokulu küpte üst ve sana bakan ortanın doku adları; standart küpte undefined. */
+  private centers(): [string, string] | undefined {
+    if (!this.profile || !this.palette || !isTextured(this.profile)) return undefined;
+    const name = paletteNamer(this.profile, this.palette);
+    return [name(this.cube[4] as string), name(this.cube[22] as string)];
+  }
+
+  /** Taramadan sonra tutuşa dönüş; dokulu küpte tutuş dokuyla da söylenir (taslak 7.8). */
+  private holdSentence(): string {
+    const centers = this.centers();
+    return centers ? `${trScan.returnHold} ${trTouch.hold(...centers)}` : trScan.returnHold;
+  }
+
+  private touchCheck(): string | undefined {
+    const centers = this.centers();
+    return centers ? trTouch.check(...centers) : undefined;
+  }
+
+  /** Bitiş; dokulu küpte kullanıcı sonucu kendisi doğrular. */
+  private doneSentence(): string {
+    return this.centers() ? `${tr.done} ${trTouch.finish}` : tr.done;
+  }
+
   /** Hamle kameraya bakan yüzü değiştirmiyorsa kamera göremez; kullanıcıya dokunmasını söyler. */
   private blindNote(move: Move): string {
-    return cameraView(applyMove(this.cube, move)) === cameraView(this.cube) ? trScan.cannotSee : '';
+    return blindMove(this.cube, move) ? trScan.cannotSee : '';
   }
 
   private async begin(): Promise<void> {
     if (!this.walkthrough) return;
     this.phase = 'solve';
-    this.strikes = 0;
+    this.watcher.forgive();
     this.deps.ding();
     await this.walkthrough.begin(`${trScan.plan(this.walkthrough.total)} ${trScan.showAfter}`);
   }
@@ -164,23 +211,24 @@ export class SolveApp {
   private async advance(): Promise<void> {
     const move = this.walkthrough?.move;
     if (!this.walkthrough || !move) return;
+    this.deps.log?.('move-correct', { move: formatMoves([move]) });
     this.cube = applyMove(this.cube, move);
-    this.strikes = 0;
     this.watcher.reset();
     this.deps.ding();
     if (await this.walkthrough.next()) return;
+    this.deps.log?.('solve-complete');
     this.phase = 'done';
-    await this.deps.say(tr.done);
+    await this.deps.say(this.doneSentence());
   }
 
   /** Beklenmeyen bir hamle görüldü: gerçek durumu benimser ve çözümü oradan yeniden hesaplar. */
   private async reroute(cube: Facelets): Promise<void> {
     this.cube = cube;
-    this.strikes = 0;
     this.watcher.reset();
     if (cube === SOLVED) {
+      this.deps.log?.('solve-complete');
       this.phase = 'done';
-      return this.deps.say(tr.done);
+      return this.deps.say(this.doneSentence());
     }
     this.phase = 'thinking';
     if (!(await this.plan())) return;

@@ -5,8 +5,8 @@ import { buildSteps, GuideSession } from './session';
 describe('buildSteps', () => {
   it('her hamleye cümlesini ekler', () => {
     expect(buildSteps(parseMoves('R U2'))).toEqual([
-      { move: { face: 'R', turns: 1 }, text: 'Sağ katmanı ileri çevir. Bir tık.' },
-      { move: { face: 'U', turns: 2 }, text: 'Üst katmanı iki tık çevir.' },
+      { move: { face: 'R', turns: 1 }, text: 'Sağ katmanı yukarı çevir, sana bakan tarafı yukarı kalksın. Bir tık.' },
+      { move: { face: 'U', turns: 2 }, text: 'Üst katmanı iki tık çevir, yönü fark etmez.' },
     ]);
   });
 });

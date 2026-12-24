@@ -146,9 +146,9 @@ const MAX_FILL = 1.25;
  * Kenarlarla çevrili düz bölgeleri bulur ve kareye benzeyenleri döner (taslak bölüm 7.2, adım 1–2).
  * Görüntünün kenarına değen bölgeler arka plan sayılır.
  */
-export function findSquares(frame: Frame, settings: VisionSettings): Square[] {
+export function findSquares(frame: Frame, settings: VisionSettings, boundaries?: Uint8Array): Square[] {
   const { width, height } = frame;
-  const visited = findEdges(frame, settings);
+  const visited = boundaries ? new Uint8Array(boundaries) : findEdges(frame, settings);
   const shortSide = Math.min(width, height);
   const minSide = settings.minSide * shortSide;
   const maxSide = settings.maxSide * shortSide;

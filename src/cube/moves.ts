@@ -26,7 +26,7 @@ const FRAMES: Record<Face, Frame> = {
   B: { normal: [0, 0, -1], right: [-1, 0, 0], down: [0, -1, 0] },
 };
 
-interface Sticker {
+export interface Sticker {
   position: Vec;
   normal: Vec;
 }
@@ -54,7 +54,7 @@ function stickerKey(sticker: Sticker): string {
   return `${sticker.position.join(',')}|${sticker.normal.join(',')}`;
 }
 
-const STICKERS: Sticker[] = FACES.flatMap((face) => {
+export const STICKERS: Sticker[] = FACES.flatMap((face) => {
   const frame = FRAMES[face];
   return Array.from({ length: 9 }, (_, k) => {
     const row = Math.floor(k / 3);

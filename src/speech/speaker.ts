@@ -26,6 +26,11 @@ export class Speaker {
     this.synth.speak(this.createUtterance(''));
   }
 
+  /** Süren konuşmayı keser. */
+  cancel(): void {
+    this.synth.cancel();
+  }
+
   /** Cümleyi söyler; konuşma bitince, kesilince veya hata verince çözülür. */
   say(text: string): Promise<void> {
     this.synth.cancel();

@@ -1,7 +1,8 @@
 import type { Rgb } from '../cube/colors';
 import type { VisionSettings } from '../profile/profile';
 import type { Frame, Point } from './frame';
-import { fitLattice } from './lattice';
+import { fitLattice, type Lattice } from './lattice';
+import { findOuterFace } from './outer-face';
 import { findBoundaries, findSquares } from './squares';
 
 /** Kameranın gördüğü yüz: dokuz renk örneği ve hizalama ölçümleri. */
@@ -34,14 +35,26 @@ function median(values: number[]): number {
  * Renk, her hücrenin orta bölgesinin ortanca değeridir; kenarlar ve parlamalar dışarıda kalır.
  */
 export function readFace(frame: Frame, settings: VisionSettings): FaceReading | null {
-  const boundaries = { mask: findBoundaries(frame, settings), width: frame.width, height: frame.height };
-  const lattice = fitLattice(findSquares(frame, settings), boundaries, settings.minSquares);
-  if (!lattice) return null;
+  const mask = findBoundaries(frame, settings);
+  const boundaries = { mask, width: frame.width, height: frame.height };
+  const lattice =
+    fitLattice(findSquares(frame, settings, mask), boundaries, settings.minSquares) ??
+    (settings.outerFaceFallback ? findOuterFace(frame, settings) : null);
+  return lattice ? sampleFace(frame, settings, lattice) : null;
+}
+
+/** Yeri bilinen ızgaranın dokuz hücresini okur. */
+export function sampleFace(
+  frame: Frame,
+  settings: VisionSettings,
+  lattice: Pick<Lattice, 'origin' | 'u' | 'v'>,
+): FaceReading | null {
   const { origin, u, v } = lattice;
   const { width, height, data } = frame;
 
   const step = Math.min(Math.hypot(u.x, u.y), Math.hypot(v.x, v.y));
   const reach = Math.max(1, Math.round((settings.sampleFraction * step) / 2));
+  const hole = Math.min(reach, (settings.sampleHole * step) / 2);
   const samples: Rgb[] = [];
   let glare = 0;
 
@@ -58,6 +71,7 @@ export function readFace(frame: Frame, settings: VisionSettings): FaceReading | 
       let shining = 0;
       for (let y = centerY - reach; y <= centerY + reach; y++) {
         for (let x = centerX - reach; x <= centerX + reach; x++) {
+          if (hole > 0 && Math.abs(x - centerX) < hole && Math.abs(y - centerY) < hole) continue;
           const offset = (y * width + x) * 4;
           const red = data[offset] ?? 0;
           const green = data[offset + 1] ?? 0;
@@ -71,8 +85,8 @@ export function readFace(frame: Frame, settings: VisionSettings): FaceReading | 
       const pixels = reds.length;
       const sample: Rgb = [median(reds), median(greens), median(blues)];
       samples.push(sample);
-      // Ortancası da parlıyorsa kare beyazdır; parlama sayılmaz.
-      if (Math.min(...sample) < settings.glareLevel) glare = Math.max(glare, shining / pixels);
+      // Beyaz zemindeki doygun pikselleri parlama sayma.
+      if (Math.min(...sample) < (settings.whiteLevel ?? settings.glareLevel)) glare = Math.max(glare, shining / pixels);
     }
   }
 

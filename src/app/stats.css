@@ -1,0 +1,27 @@
+/* İstatistik sayfası (?istatistik): deneyi yürüten kişi için sade, okunaklı tablo. */
+.stats-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  color: #fff;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.stats-page h1 { font-size: 1.8rem; margin: 0 0 12px; }
+.stats-page h2 { font-size: 1.3rem; margin: 32px 0 8px; }
+.stats-form, .stats-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stats-page button, .stats-page input {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #555;
+  background: #1c1c1c;
+  color: #fff;
+}
+.stats-page button:hover { background: #2a2a2a; }
+.stats-page a { color: #6cb6ff; }
+.stats-scroll { overflow-x: auto; }
+.stats-page table { border-collapse: collapse; font-size: 0.9rem; white-space: nowrap; }
+.stats-page caption { text-align: left; padding: 4px 0; color: #ccc; }
+.stats-page th, .stats-page td { border: 1px solid #444; padding: 6px 10px; text-align: left; }
+.stats-page thead th { background: #1c1c1c; }

@@ -21,6 +21,11 @@ export interface ScanOptions {
   quietMs?: number;
   /** Aynı yönlendirme bu süreden önce yinelenmez (milisaniye). */
   repeatMs?: number;
+  /**
+   * Okunan yüz için sıradaki talimattan önce söylenecek söz (Ders 0: ortanın rengi).
+   * Talimatla tek cümlede söylenir; ayrı söylenirse yeni cümle öncekini keser.
+   */
+  announce?(face: readonly Rgb[]): string;
 }
 
 export type ScanEvent = 'none' | 'captured' | 'complete';
@@ -102,7 +107,8 @@ export class ScanSession {
       this.deps.tone(null);
       return 'complete';
     }
-    void this.speak(this.prompt());
+    const lead = this.options.announce?.(samples);
+    void this.speak(lead ? `${lead} ${this.prompt()}` : this.prompt());
     return 'captured';
   }
 
@@ -111,10 +117,19 @@ export class ScanSession {
     const now = this.deps.now();
     if (this.speaking || now - this.quietSince < this.quietMs) return;
     if (guidance === this.lastGuidance && now - this.lastGuidanceAt < this.repeatMs) return;
+    const repeated = guidance === this.lastGuidance;
     this.lastGuidance = guidance;
     this.lastGuidanceAt = now;
     // Okunmuş yüz yeniden gösterildiyse ne yapılacağını da söyle.
-    void this.speak(guidance === 'duplicate' ? `${trScan.hints.duplicate} ${this.prompt()}` : trScan.hints[guidance]);
+    let text: string;
+    if (guidance === 'duplicate') {
+      text = `${trScan.hints.duplicate} ${this.prompt()}`;
+    } else {
+      // Aynı yön üst üste geldiyse cümleyi artır: "Biraz sola." → "Biraz daha sola."
+      const again = (trScan.hintsMore as Partial<Record<string, string>>)[guidance];
+      text = (repeated && again) ? again : trScan.hints[guidance];
+    }
+    void this.speak(text);
   }
 
   private async speak(text: string): Promise<void> {

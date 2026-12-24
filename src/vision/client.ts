@@ -1,5 +1,6 @@
 import type { Frame } from './frame';
 import type { FaceReading } from './read-face';
+import type { VisionSettings } from '../profile/profile';
 
 export interface VisionRequest {
   id: number;
@@ -7,6 +8,8 @@ export interface VisionRequest {
   height: number;
   /** Görüntünün RGBA baytları. Worker'a kopyalanmadan devredilir. */
   buffer: ArrayBufferLike;
+  /** Küp profilinin görüntü ayarları; yoksa standart küpünkiler kullanılır. */
+  settings?: VisionSettings;
 }
 
 export interface VisionResponse {
@@ -24,6 +27,7 @@ export interface VisionClient {
 /** Görüntü worker'ı ile konuşmayı söz (Promise) tabanlı bir arayüze çevirir. */
 export function createVisionClient(
   post: (request: VisionRequest, transfer: Transferable[]) => void,
+  settings?: VisionSettings,
 ): VisionClient {
   let nextId = 1;
   const pending = new Map<number, (reading: FaceReading | null) => void>();
@@ -34,7 +38,7 @@ export function createVisionClient(
       return new Promise((resolve) => {
         pending.set(id, resolve);
         const buffer = frame.data.buffer;
-        post({ id, width: frame.width, height: frame.height, buffer }, [buffer as ArrayBuffer]);
+        post({ id, width: frame.width, height: frame.height, buffer, ...(settings ? { settings } : {}) }, [buffer as ArrayBuffer]);
       });
     },
     receive(response) {

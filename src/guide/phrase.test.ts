@@ -10,21 +10,21 @@ function phrase(notation: string): string {
 
 describe('moveToPhrase', () => {
   it.each([
-    ['R', 'Sağ katmanı ileri çevir. Bir tık.'],
-    ["R'", 'Sağ katmanı kendine çevir. Bir tık.'],
-    ['L', 'Sol katmanı kendine çevir. Bir tık.'],
-    ["L'", 'Sol katmanı ileri çevir. Bir tık.'],
-    ['U', 'Üst katmanı çevir, ön kenarı sola gitsin. Bir tık.'],
-    ["U'", 'Üst katmanı çevir, ön kenarı sağa gitsin. Bir tık.'],
-    ['D', 'Alt katmanı çevir, ön kenarı sağa gitsin. Bir tık.'],
-    ["D'", 'Alt katmanı çevir, ön kenarı sola gitsin. Bir tık.'],
-    ['F', 'Sana bakan yüzü sağa yatır. Bir tık.'],
-    ["F'", 'Sana bakan yüzü sola yatır. Bir tık.'],
-    ['B', 'Kameraya bakan yüzü sola yatır. Bir tık.'],
-    ["B'", 'Kameraya bakan yüzü sağa yatır. Bir tık.'],
-    ['R2', 'Sağ katmanı iki tık çevir.'],
-    ['U2', 'Üst katmanı iki tık çevir.'],
-    ['F2', 'Sana bakan yüzü iki tık çevir.'],
+    ['R', 'Sağ katmanı yukarı çevir, sana bakan tarafı yukarı kalksın. Bir tık.'],
+    ["R'", 'Sağ katmanı aşağı çevir, sana bakan tarafı aşağı insin. Bir tık.'],
+    ['L', 'Sol katmanı aşağı çevir, sana bakan tarafı aşağı insin. Bir tık.'],
+    ["L'", 'Sol katmanı yukarı çevir, sana bakan tarafı yukarı kalksın. Bir tık.'],
+    ['U', 'Üst katmanı çevir, sana bakan kenarı sola gitsin. Bir tık.'],
+    ["U'", 'Üst katmanı çevir, sana bakan kenarı sağa gitsin. Bir tık.'],
+    ['D', 'Alt katmanı çevir, sana bakan kenarı sağa gitsin. Bir tık.'],
+    ["D'", 'Alt katmanı çevir, sana bakan kenarı sola gitsin. Bir tık.'],
+    ['F', 'Sana bakan yüzü direksiyon gibi sağa çevir, üst kenarı sağa gitsin. Bir tık.'],
+    ["F'", 'Sana bakan yüzü direksiyon gibi sola çevir, üst kenarı sola gitsin. Bir tık.'],
+    ['B', 'Kameraya bakan yüzü çevir, üst kenarı senin soluna gitsin. Bir tık.'],
+    ["B'", 'Kameraya bakan yüzü çevir, üst kenarı senin sağına gitsin. Bir tık.'],
+    ['R2', 'Sağ katmanı iki tık çevir, yönü fark etmez.'],
+    ['U2', 'Üst katmanı iki tık çevir, yönü fark etmez.'],
+    ['F2', 'Sana bakan yüzü iki tık çevir, yönü fark etmez.'],
   ])('%s → %s', (notation, expected) => {
     expect(phrase(notation)).toBe(expected);
   });

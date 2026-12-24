@@ -23,12 +23,13 @@ describe('solve', () => {
     expect(applyMoves(scrambled, solve(scrambled))).toBe(SOLVED);
   });
 
-  it(`rastgele ${SCRAMBLE_COUNT} karışıklığı en çok 22 hamlede çözer`, () => {
+  it(`rastgele ${SCRAMBLE_COUNT} karışıklığı F hamlesi olmadan en çok 25 hamlede çözer`, () => {
     const random = seededRandom(2026);
     for (let i = 0; i < SCRAMBLE_COUNT; i++) {
       const scrambled = applyMoves(SOLVED, randomScramble(25, random));
       const solution = solve(scrambled);
-      expect(solution.length, `karışıklık ${i}`).toBeLessThanOrEqual(22);
+      expect(solution.length, `karışıklık ${i}`).toBeLessThanOrEqual(25);
+      expect(solution.some((move) => move.face === 'F'), `karışıklık ${i}`).toBe(false);
       expect(applyMoves(scrambled, solution), `karışıklık ${i}`).toBe(SOLVED);
     }
   }, 300_000);
